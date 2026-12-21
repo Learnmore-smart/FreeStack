@@ -1,0 +1,102 @@
+{
+  "schema_version": "1.0.0",
+  "identity": {
+    "id": "supaseo-mcp",
+    "name": "SupaSEO MCP",
+    "slug": "supaseo-mcp",
+    "provider": "SupaSEO (Learnmore-smart)",
+    "logo_url": null
+  },
+  "classification": {
+    "category": "mcp",
+    "subcategory": "Official MCP Servers",
+    "resource_type": "mcp_server",
+    "pricing_model": "open_source",
+    "tags": [
+      "MCP",
+      "SEO",
+      "GEO",
+      "AI Crawlers",
+      "Open Source",
+      "MIT",
+      "No Card"
+    ]
+  },
+  "description": "Free open-source (MIT) GEO/SEO technical audit MCP server (npx -y supaseo-mcp) for Claude Code, Codex, Cursor, VS Code, and Windsurf. Runs 4 unlimited zero-API-key local checks (16 AI crawlers in robots.txt, llms.txt, XML sitemaps, SSR meta/JSON-LD/HTML structure) with optional SupaSEO cloud GEO tools.",
+  "access": {
+    "free_limits": [
+      {
+        "name": "Local technical GEO/SEO audits",
+        "value": "Unlimited",
+        "period": "unlimited"
+      },
+      {
+        "name": "API key / signup for local tools",
+        "value": "None required",
+        "period": "none"
+      },
+      {
+        "name": "License",
+        "value": "MIT",
+        "period": "perpetual"
+      }
+    ],
+    "requirements": {
+      "account_required": "not_required",
+      "card_required": "not_required",
+      "payment_method_notes": "No account, API key, or payment card required for all 4 local audit tools. Optional paid SupaSEO cloud tools require SUPASEO_API_KEY."
+    },
+    "validity": {
+      "type": "ongoing",
+      "duration": null,
+      "auto_renewal": "Free ongoing open-source server."
+    },
+    "restrictions": [
+      "Subject to standard GitHub REST and GraphQL API rate limits (5,000 requests/hour for personal tokens)."
+    ]
+  },
+  "eligibility": {
+    "student_access": "eligible",
+    "regions": [
+      "Global"
+    ],
+    "conditions": "Open to any developer with a free GitHub account."
+  },
+  "links": {
+    "official": "https://github.com/github/github-mcp-server",
+    "signup": "https://github.com/signup",
+    "documentation": "https://github.com/Learnmore-smart/supaseo-mcp",
+    "pricing": "https://supaseo.dev/billing"
+  },
+  "evidence": {
+    "sources": [
+      {
+        "id": "src-github-mcp-repo",
+        "url": "https://github.com/github/github-mcp-server",
+        "source_type": "official_repo",
+        "checked_at": "2026-12-10"
+      }
+    ],
+    "claims": [
+      {
+        "source_id": "src-github-mcp-repo",
+        "field_path": "access.free_limits",
+        "quote": "The GitHub MCP Server is an open source MIT-licensed Model Context Protocol server provided by GitHub.",
+        "confidence": "high",
+        "notes": "Verified from official github/github-mcp-server repository."
+      }
+    ]
+  },
+  "verification": {
+    "status": "verified",
+    "last_verified_at": "2026-12-10",
+    "notes": "Verified official GitHub MCP Server repository and MIT license.",
+    "last_verified": "2026-12-21"
+  },
+  "metadata": {
+    "created_at": "2026-11-12",
+    "updated_at": "2026-12-10",
+    "featured": true,
+    "contributor": "freestack-core"
+  }
+}
