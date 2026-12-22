@@ -731,6 +731,7 @@ export const CATEGORY_POPULARITY_SEQUENCES: Record<CategorySlug, readonly string
     'kunavo-api-error-diagnoser',
     'agnost-ai-agent-evals',
     'gh-pull-dashboard',
+    'taskrail-agent-cli',
   ],
 
   'security-networking': [
