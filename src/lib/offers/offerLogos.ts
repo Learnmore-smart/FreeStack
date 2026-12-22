@@ -424,6 +424,7 @@ const SLUG_TO_LOGO_PATH: Record<string, string> = {
   'maxgrowth-ai-search-tools': '/logos/brand-maxgrowth.webp',
   'kunavo-api-error-diagnoser': '/logos/brand-kunavo.png',
   'agnost-ai-agent-evals': '/logos/brand-agnost-ai.png',
+  'binorytools-json-formatter': '/logos/binorytools.svg',
   'zen-workload-cli': '/logos/zen-workload-cli.svg',
   'taskrail-agent-cli': '/logos/taskrail-agent-cli.svg',
   'gh-pull-dashboard': '/logos/gh-pull-dashboard.svg',

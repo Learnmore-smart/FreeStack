@@ -733,6 +733,7 @@ export const CATEGORY_POPULARITY_SEQUENCES: Record<CategorySlug, readonly string
     'gh-pull-dashboard',
     'taskrail-agent-cli',
     'zen-workload-cli',
+    'binorytools-json-formatter',
   ],
 
   'security-networking': [
