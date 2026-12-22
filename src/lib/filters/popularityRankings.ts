@@ -732,6 +732,7 @@ export const CATEGORY_POPULARITY_SEQUENCES: Record<CategorySlug, readonly string
     'agnost-ai-agent-evals',
     'gh-pull-dashboard',
     'taskrail-agent-cli',
+    'zen-workload-cli',
   ],
 
   'security-networking': [
