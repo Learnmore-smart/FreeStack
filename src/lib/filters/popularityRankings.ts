@@ -212,6 +212,7 @@ export const CATEGORY_POPULARITY_SEQUENCES: Record<CategorySlug, readonly string
     'google-firebase-development-api',
     'cloudflare-development-api',
     'resend-free-tier',
+    'tickwire-metatrader-sandbox-api',
     'sendgrid-email-api',
     'auth0-authentication-authorization-api',
     'notion-documents-productivity-api',
