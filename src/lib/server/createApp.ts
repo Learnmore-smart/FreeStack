@@ -43,7 +43,11 @@ import {
   parseCategoryPagePath,
 } from '../data/pagination.ts';
 import { SEO_COLLECTIONS, getSeoCollectionBySlug } from '../seo/collections.ts';
-import { renderBadgeSvgForEntry, toBadgeEntry } from '../seo/badgeIndex.ts';
+import {
+  renderBadgeSvgForEntry,
+  toBadgeEntry,
+  renderCollectionBadgeSvg,
+} from '../seo/badgeIndex.ts';
 import {
   ALTERNATIVE_HUBS,
   COMPARISON_HUBS,
@@ -2163,6 +2167,38 @@ export function createApp(options: CreateAppOptions) {
     }
     res.setHeader('Cache-Control', 'public, max-age=3600, s-maxage=86400');
     res.status(200).send(renderBadgeSvgForEntry(toBadgeEntry(offer)));
+  });
+
+  // Dynamic per-collection badge SVG (Express parity with functions/badge/collection/[slug].js)
+  app.get('/badge/collection/:slugFile', (req, res) => {
+    const raw = typeof req.params.slugFile === 'string' ? req.params.slugFile : '';
+    const slug = raw.toLowerCase().replace(/\.svg$/i, '');
+    res.setHeader('Content-Type', 'image/svg+xml; charset=utf-8');
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    if (!/^[a-z0-9-]{1,140}$/.test(slug)) {
+      res.setHeader('Cache-Control', 'public, max-age=300');
+      res.status(404).send(renderCollectionBadgeSvg(slug, null));
+      return;
+    }
+    let collections;
+    try {
+      const data = JSON.parse(
+        fs.readFileSync(path.join(rootDir, '_data', 'badge-index.json'), 'utf8'),
+      );
+      collections = data && typeof data === 'object' ? data.collections : undefined;
+    } catch {
+      collections = undefined;
+    }
+    if (!collections || !Object.prototype.hasOwnProperty.call(collections, slug)) {
+      res.setHeader('Cache-Control', 'public, max-age=300');
+      res.status(404).send(renderCollectionBadgeSvg(slug, null));
+      return;
+    }
+    const entry = collections[slug];
+    res.setHeader('Cache-Control', 'public, max-age=3600, s-maxage=86400');
+    res.status(200).send(renderCollectionBadgeSvg(slug, entry));
   });
 
   // Production static asset & SPA route handler

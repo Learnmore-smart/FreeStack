@@ -36,6 +36,7 @@ import {
 import { buildHomeSsrAsideHtml, buildRouteSsrSnapshot } from '../src/lib/server/ssrSnapshot.ts';
 import { buildStateReportCsv, computeStateReportStats } from '../src/lib/seo/stateReportStats.ts';
 import { buildBadgeIndex } from '../src/lib/seo/badgeIndex.ts';
+import { buildCollectionSummaries } from '../src/lib/seo/collectionSummary.ts';
 import {
   buildHreflangAlternates,
   buildI18nSitemapXml,
@@ -456,8 +457,13 @@ async function main() {
     path.join(dataDir, 'free-tier-state-2026.csv'),
     buildStateReportCsv(reportStats)
   );
-  const badgeIndex = buildBadgeIndex(offers);
+  const badgeIndex = buildBadgeIndex(offers, SEO_COLLECTIONS);
   writeFileEnsureDir(path.join(dataDir, 'badge-index.json'), JSON.stringify(badgeIndex));
+  const collectionSummaries = buildCollectionSummaries(offers, SEO_COLLECTIONS);
+  writeFileEnsureDir(
+    path.join(dataDir, 'collection-summaries.json'),
+    JSON.stringify(collectionSummaries),
+  );
 
   const detailBuckets = new Map<string, Record<string, { offer: Offer; related: Offer[] }>>();
   for (const offer of offers) {
@@ -834,6 +840,7 @@ async function main() {
     'api/quality-report',
     '_data/catalog-index.json',
     '_data/badge-index.json',
+    '_data/collection-summaries.json',
   ];
   for (const rel of requiredOutputs) {
     if (!fs.existsSync(path.join(OUT_DIR, rel))) {

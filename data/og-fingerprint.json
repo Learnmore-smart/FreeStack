@@ -25,6 +25,24 @@
     "student-no-edu",
     "typescript-mcp-servers"
   ],
+  "stacks": [
+    "ai-agent-mcp-app",
+    "ai-local-stack",
+    "api-development-testing-stack",
+    "cdn-tunnel-stack",
+    "ci-cd-stack",
+    "cms-content-stack",
+    "database-stack",
+    "design-collab-stack",
+    "frontend-ui-stack",
+    "full-stack-saas-mvp",
+    "monitoring-observability-stack",
+    "paas-hosting-stack",
+    "secrets-security-stack",
+    "secure-self-hosted-lab",
+    "student-hackathon-stack",
+    "vcs-git-stack"
+  ],
   "offers": [
     "agnes-ai-2-0-flash-multimodal",
     "agnes-image-2-0-flash-api",

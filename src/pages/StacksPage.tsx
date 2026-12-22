@@ -1,9 +1,23 @@
-import React, { useEffect, useState } from 'react';
-import { ArrowRight, ArrowUpRight, CheckCircle2, CreditCard, Layers, ShieldCheck } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  ArrowRight,
+  ArrowUpRight,
+  CheckCircle2,
+  Copy,
+  CreditCard,
+  Layers,
+  ShieldCheck,
+} from 'lucide-react';
 import type { Offer } from '../types/resource';
-import { STACK_BLUEPRINTS, getStackBlueprintBySlug } from '../lib/seo/seoHubs';
+import {
+  STACK_BLUEPRINTS,
+  getStackBlueprintBySlug,
+} from '../lib/seo/seoHubs';
 import { fetchOfferDetailApi } from '../lib/data/resources';
-import { formatSlugLabel, getHubOfferLogo } from '../lib/seo/hubLogos';
+import {
+  formatSlugLabel,
+  getHubOfferLogo,
+} from '../lib/seo/hubLogos';
 import { getCategoryBgClass } from '../components/illustrations/TocaStickers';
 import { ErrorFallbackPage } from '../components/layout/ErrorFallbackPage';
 import { OfferLogo } from '../components/offers/OfferLogo';
@@ -12,6 +26,19 @@ import {
   HubFaqAccordion,
   HubLogoTile,
 } from '../components/offers/HubLogoTile';
+import {
+  buildStackCopyMarkdown,
+  buildStackLayerCopy,
+  parseStackCustomizer,
+  buildCustomizerHash,
+} from '../lib/seo/stackShare';
+import {
+  rollupCollectionGenerosity,
+  classifyTierGenerosity,
+  collectionTrialWording,
+  formatGenerosityBadge,
+  formatGenerosityLabel,
+} from '../lib/seo/tierGenerosity';
 
 interface StacksPageProps {
   slug?: string;
@@ -31,13 +58,6 @@ const INDEX_FAQS = [
       'Yes. Open any layer to inspect its free quotas and card rules, or use Free Alternatives and Comparisons to choose a drop-in substitute.',
   },
 ];
-
-function cardBadgeText(offer: Offer): { label: string; noCard: boolean } {
-  const rule = offer.access.requirements.card_required;
-  if (rule === 'not_required') return { label: 'No card', noCard: true };
-  if (rule === 'required') return { label: 'Card required', noCard: false };
-  return { label: 'Card unconfirmed', noCard: false };
-}
 
 function formatLimits(offer: Offer): string[] {
   if (offer.access.free_limits.length === 0) return ['Free access tier'];
@@ -110,7 +130,7 @@ export function StacksPage({ slug, onNavigate, onBack }: StacksPageProps) {
               $0 Starter Stack Blueprints
             </h1>
             <p className="font-[var(--font-inter)] text-[13px] sm:text-[15px] leading-[1.45] sm:leading-[1.5] text-ink max-w-2xl">
-              Four complete, zero-budget architectures. See every tool, its exact role in the stack, and click straight into verified free limits.
+              {STACK_BLUEPRINTS.length} complete, zero-budget architectures. See every tool, its exact role in the stack, and click straight into verified free limits.
             </p>
             <div className="flex flex-wrap items-center gap-2 pt-0.5 text-[11.5px] sm:text-[12.5px] font-[var(--font-wallop)] font-semibold text-midnight-mouth">
               <span className="inline-flex items-center gap-1.5 bg-paper rounded-full px-3 py-1">
@@ -222,6 +242,41 @@ export function StacksPage({ slug, onNavigate, onBack }: StacksPageProps) {
     (o) => o.access.requirements.card_required === 'not_required'
   ).length;
 
+  const generosity = useMemo(
+    () => rollupCollectionGenerosity(loadedOffers),
+    [loadedOffers]
+  );
+  const stackCopyMarkdown = useMemo(
+    () => buildStackCopyMarkdown(stack, offersBySlug),
+    [stack, offersBySlug]
+  );
+  const layerCopy = useMemo(
+    () => buildStackLayerCopy(stack, offersBySlug),
+    [stack, offersBySlug]
+  );
+  const [hash, setHash] = useState<string>(() =>
+    typeof window !== 'undefined' ? window.location.hash : '',
+  );
+  useEffect(() => {
+    const onHashChange = () => setHash(window.location.hash);
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+  const { selected: customLayers, isCustom } = useMemo(
+    () => parseStackCustomizer(hash, stack),
+    [hash, stack]
+  );
+
+  const badge = formatGenerosityBadge(
+    generosity.generous > 0
+      ? 'Generous'
+      : generosity.moderate > 0
+        ? 'Moderate'
+        : generosity.limited > 0
+          ? 'Limited'
+          : 'Unknown',
+  );
+
   return (
     <div className="max-w-[1360px] mx-auto px-3 sm:px-6 lg:px-8 pt-2 sm:pt-5 pb-8 sm:pb-12 flex flex-col gap-4 sm:gap-6">
       <section className="bg-paper rounded-[18px] sm:rounded-[26px] border border-midnight-mouth/12 overflow-hidden">
@@ -269,9 +324,121 @@ export function StacksPage({ slug, onNavigate, onBack }: StacksPageProps) {
                 {noCardLoadedCount}/{loadedOffers.length} no credit card
               </span>
             )}
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 tabular-nums ${
+                badge.color === '#1b8a44'
+                  ? 'bg-grass-green/35 text-midnight-mouth'
+                  : badge.color === '#b88200'
+                    ? 'bg-sunshine-yellow/55 text-midnight-mouth'
+                    : badge.color === '#c95c06'
+                      ? 'bg-paper border border-midnight-mouth/10 text-midnight-mouth/85'
+                      : 'bg-paper text-midnight-mouth/60'
+              }`}
+            >
+              {badge.label === 'Unknown' ? (
+                <span>Free tier: unconfirmed</span>
+              ) : (
+                <>
+                  <CreditCard className="w-3 h-3" aria-hidden="true" />
+                  {badge.label} free tier
+                </>
+              )}
+            </span>
           </div>
         </div>
       </section>
+
+      {/* Copy Stack Markdown + Citation */}
+      {loadedOffers.length > 0 && (
+        <section className="bg-daylight rounded-[16px] sm:rounded-[20px] p-3.5 sm:p-5 flex flex-col gap-2.5 sm:gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 sm:items-start sm:justify-between">
+            <div>
+              <p className="font-[var(--font-mono)] font-bold text-[10.5px] sm:text-[11px] uppercase tracking-[0.05em] text-ink/65">
+                Copy this stack
+              </p>
+              <p className="font-[var(--font-inter)] text-[12.5px] sm:text-[13px] leading-[1.45] text-ink/85">
+                Markdown + citation for your README or docs.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(stackCopyMarkdown);
+                } catch {
+                  // Clipboard API unavailable in restricted contexts
+                }
+              }}
+              className="bg-midnight-mouth text-daylight font-[var(--font-wallop)] font-semibold text-[12px] sm:text-[12.5px] rounded-full px-3.5 py-1.5 shrink-0 cursor-pointer spring-pill"
+            >
+              <Copy className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span>Copy Markdown</span>
+            </button>
+          </div>
+          <pre className="font-mono text-[11px] sm:text-[11.5px] text-ink/70 bg-paper rounded-[10px] p-3 sm:p-4 overflow-x-auto whitespace-pre-wrap break-all border border-midnight-mouth/10">
+            {stackCopyMarkdown}
+          </pre>
+          <p className="font-[var(--font-inter)] text-[11px] sm:text-[11.5px] text-ink/55 max-w-2xl">
+            {generosity.generous > 0
+              ? `${generosity.generous} of ${generosity.total} layers carry a generous ongoing free tier with no credit card and a documented quota.`
+              : generosity.moderate > 0
+                ? `${generosity.moderate} of ${generosity.total} layers are permanently free tiers.`
+                : `All ${generosity.total} layers document free limits; card rules vary—check each listing.`}{' '}
+            ${collectionTrialWording(
+              rollupCollectionGenerosity(layerCopy.map((l) => offersBySlug[l.slug]).filter(Boolean)),
+            )}
+          </p>
+        </section>
+      )}
+
+      {/* Hash-based layer customizer */}
+      {loadedOffers.length > 0 && (
+        <section className="bg-daylight rounded-[16px] sm:rounded-[20px] p-3.5 sm:p-5 flex flex-col gap-2.5 sm:gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 sm:items-start sm:justify-between">
+            <div>
+              <p className="font-[var(--font-mono)] font-bold text-[10.5px] sm:text-[11px] uppercase tracking-[0.05em] text-ink/65">
+                Customize layers
+              </p>
+              <p className="font-[var(--font-inter)] text-[12.5px] sm:text-[13px] leading-[1.45] text-ink/85">
+                Toggle layers to build your own variant. The URL hash updates so you can share it.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-1.5 sm:gap-2">
+              {stack.layers.map((layer) => {
+                const active = customLayers.has(layer.slug);
+                return (
+                  <button
+                    key={layer.slug}
+                    type="button"
+                    onClick={() => {
+                      const next = new Set(customLayers);
+                      if (next.has(layer.slug)) next.delete(layer.slug);
+                      else next.add(layer.slug);
+                      window.location.hash = buildCustomizerHash([...next]);
+                    }}
+                    className={`inline-flex items-center gap-1.5 rounded-full px-2.5 sm:px-3 py-1 sm:py-1.5 text-[11px] sm:text-[11.5px] font-[var(--font-wallop)] font-semibold shrink-0 cursor-pointer transition-colors ${
+                      active
+                        ? 'bg-midnight-mouth text-daylight'
+                        : 'bg-paper text-midnight-mouth border border-midnight-mouth/10 hover:bg-midnight-mouth/25'
+                    }`}
+                  >
+                    {active ? (
+                      <CheckCircle2 className="w-3 h-3 shrink-0" aria-hidden="true" />
+                    ) : null}
+                    {formatSlugLabel(layer.slug)}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          {isCustom && (
+            <p className="font-[var(--font-inter)] text-[11px] sm:text-[11.5px] text-ink/55 italic max-w-2xl">
+              Custom variant: {customLayers.size} of {stack.layers.length} layers. Share this URL to{' '}
+              <code className="font-mono text-ink">#layers=...</code>
+            </p>
+          )}
+        </section>
+      )}
 
       {/* Architecture at a glance flow */}
       <section
@@ -314,7 +481,9 @@ export function StacksPage({ slug, onNavigate, onBack }: StacksPageProps) {
         {stack.layers.map((layer, index) => {
           const offer = offersBySlug[layer.slug];
           const label = offer?.identity.name ?? formatSlugLabel(layer.slug);
-          const card = offer ? cardBadgeText(offer) : null;
+          const verdict = offer ? classifyTierGenerosity(offer) : null;
+          const gBadge = verdict ? formatGenerosityBadge(verdict.label) : null;
+          const lastVerified = offer?.verification.last_verified_at ?? null;
           return (
             <a
               id={`layer-${layer.slug}`}
@@ -381,26 +550,50 @@ export function StacksPage({ slug, onNavigate, onBack }: StacksPageProps) {
               </div>
 
               <div className="px-4 sm:px-5 py-2.5 bg-daylight/40 border-t border-midnight-mouth/8 flex flex-wrap items-center justify-between gap-1.5">
-                {card ? (
-                  <span
-                    className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-[var(--font-wallop)] font-semibold ${
-                      card.noCard
-                        ? 'bg-grass-green/40 text-midnight-mouth'
-                        : 'bg-paper text-midnight-mouth/85 border border-midnight-mouth/10'
-                    }`}
-                  >
-                    <CreditCard className="w-3 h-3" aria-hidden="true" />
-                    {card.label}
-                  </span>
+                {gBadge ? (
+                  <>
+                    <span
+                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-[var(--font-wallop)] font-semibold ${
+                        gBadge.color === '#1b8a44'
+                          ? 'bg-grass-green/40 text-midnight-mouth'
+                          : gBadge.color === '#b88200'
+                            ? 'bg-sunshine-yellow/55 text-midnight-mouth'
+                            : gBadge.color === '#c95c06'
+                              ? 'bg-paper border border-midnight-mouth/10 text-midnight-mouth/85'
+                              : 'bg-paper text-midnight-mouth/60'
+                      }`}
+                    >
+                      {gBadge.label === 'Unknown' ? (
+                        <span>Free tier: unconfirmed</span>
+                      ) : (
+                        <>
+                          <CreditCard className="w-3 h-3" aria-hidden="true" />
+                          {gBadge.label} free tier
+                        </>
+                      )}
+                    </span>
+                    {offer.access.requirements.card_required === 'not_required' && (
+                      <span className="font-[var(--font-inter)] text-[11px] text-ink/60 tabular-nums">
+                        No credit card
+                      </span>
+                    )}
+                    {lastVerified && (
+                      <span className="font-[var(--font-inter)] text-[11px] text-ink/60 tabular-nums">
+                        Checked {lastVerified}
+                      </span>
+                    )}
+                  </>
                 ) : (
-                  <span className="font-[var(--font-wallop)] font-semibold text-[12px] text-midnight-mouth">
-                    View free limits →
-                  </span>
-                )}
-                {offer?.verification.last_verified_at && (
-                  <span className="font-[var(--font-inter)] text-[11px] text-ink/60 tabular-nums">
-                    Checked {offer.verification.last_verified_at}
-                  </span>
+                  <>
+                    <span className="font-[var(--font-wallop)] font-semibold text-[12px] text-midnight-mouth">
+                      View free limits →
+                    </span>
+                    {lastVerified && (
+                      <span className="font-[var(--font-inter)] text-[11px] text-ink/60 tabular-nums">
+                        Checked {lastVerified}
+                      </span>
+                    )}
+                  </>
                 )}
               </div>
             </a>

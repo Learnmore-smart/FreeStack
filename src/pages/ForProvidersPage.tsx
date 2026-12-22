@@ -15,7 +15,7 @@ const PROVIDER_ISSUE_URL =
 
 export function ForProvidersPage({ onNavigate, onBack }: ForProvidersPageProps) {
   const [slugInput, setSlugInput] = useState('supabase-free-plan');
-  const [copiedKey, setCopiedKey] = useState<'md' | 'html' | 'issue' | null>(null);
+  const [copiedKey, setCopiedKey] = useState<'md' | 'html' | 'issue' | 'cite' | null>(null);
 
   const cleanSlug =
     slugInput
@@ -30,7 +30,7 @@ export function ForProvidersPage({ onNavigate, onBack }: ForProvidersPageProps) 
     `[Provider Update]: ${cleanSlug}`
   )}`;
 
-  const copyText = async (key: 'md' | 'html' | 'issue', value: string) => {
+  const copyText = async (key: 'md' | 'html' | 'issue' | 'cite', value: string) => {
     try {
       await navigator.clipboard.writeText(value);
       setCopiedKey(key);
@@ -212,6 +212,45 @@ export function ForProvidersPage({ onNavigate, onBack }: ForProvidersPageProps) 
           <a href="/status" onClick={(e) => go(e, '/status')} className="underline underline-offset-4">
             View endpoint status
           </a>
+        </div>
+      </section>
+
+      {/* Cite FreeStack */}
+      <section className="bg-daylight rounded-[16px] sm:rounded-[24px] p-4 sm:p-7 border border-midnight-mouth/8 flex flex-col gap-3 sm:gap-4">
+        <div className="flex items-center gap-2">
+          <Award className="w-5 h-5 text-midnight-mouth shrink-0" aria-hidden="true" />
+          <h2 className="font-[var(--font-wallop)] font-extrabold text-[18px] sm:text-[24px] text-midnight-mouth">
+            Cite FreeStack
+          </h2>
+        </div>
+        <p className="font-[var(--font-inter)] text-[12.5px] sm:text-[14px] text-ink/80 max-w-3xl">
+          If you reference a FreeStack listing or collection in your docs, pricing page, or article,
+          please cite us with the snippet below so other developers can verify the same limits.
+        </p>
+        <div className="flex flex-col gap-2">
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-[var(--font-wallop)] font-bold text-[13px] text-midnight-mouth">
+              Markdown citation
+            </span>
+            <button
+              type="button"
+              onClick={() =>
+                copyText(
+                  'cite',
+                  '[The FreeStack](https://thefreestack.com) — a verified, account-free directory of free developer tools, AI APIs, MCP servers, and public APIs with limits and card rules cited to official HTTPS sources.',
+                )
+              }
+              className="inline-flex items-center gap-1 bg-midnight-mouth text-daylight font-[var(--font-wallop)] font-semibold text-[11.5px] rounded-full px-2.5 py-1 cursor-pointer"
+            >
+              {copiedKey === 'cite' ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+              <span>{copiedKey === 'cite' ? 'Copied' : 'Copy citation'}</span>
+            </button>
+          </div>
+          <pre className="font-mono text-[11.5px] text-ink bg-paper rounded-[10px] p-2.5 overflow-x-auto whitespace-pre-wrap break-all">
+            [The FreeStack](https://thefreestack.com) — a verified, account-free directory of free
+            developer tools, AI APIs, MCP servers, and public APIs with limits and card rules cited
+            to official HTTPS sources.
+          </pre>
         </div>
       </section>
     </div>

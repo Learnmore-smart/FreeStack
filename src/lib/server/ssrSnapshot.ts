@@ -20,6 +20,7 @@ import {
   type SeoCollectionDefinition,
   type SeoFaqItem,
 } from '../seo/collections.ts';
+import { buildCollectionLead, buildStudentsLead } from '../seo/collectionSummary.ts';
 import { buildChangelogGroups } from '../changelog.ts';
 import { getRelatedOffers, getSameCategoryRing } from '../seo/relatedOffers.ts';
 import {
@@ -701,10 +702,12 @@ function renderCollectionDetailSnapshot(
           .join('')}</ul></section>`
       : '';
 
+  const collectionLead = buildCollectionLead(col, allMatching);
   return [
     `<main>`,
     `<h1>${escapeHtmlText(col.heroHeading)}</h1>`,
     `<p>${escapeHtmlText(col.heroSummary)} Currently indexing ${allMatching.length.toLocaleString('en-US')} matching free resources on FreeStack. <strong>Last updated:</strong> <time datetime="${escapeHtmlAttr(lastUpdated)}">${escapeHtmlText(lastUpdated)}</time>.</p>`,
+    `<p><strong>${escapeHtmlText(collectionLead.plain)}</strong></p>`,
     tableHtml,
     `<section><h2>Why This Stack Matters</h2>${renderShortParagraphs(col.editorialIntro)}${
       parentCat
@@ -763,6 +766,7 @@ function renderStaticRouteSnapshot(normalizedPath: string, ctx: SsrSnapshotConte
       `<main>`,
       `<h1>Student Benefits &amp; Developer Packs</h1>`,
       `<p>Claim ${allStudentOffers.length} verified free cloud credits, IDEs, domains, design suites, and AI coding tools for students.</p>`,
+      `<p><strong>${escapeHtmlText(buildStudentsLead(allStudentOffers).plain)}</strong></p>`,
       `<p>Every offer marks whether you need a Student ID, a .edu email, or no school email at all.</p>`,
       `<section><h2>How Student Eligibility Works</h2><ul><li><strong>No .edu email?</strong> Start with our <a href="/collections/student-no-edu">Student Tools Without .edu Email</a> guide for open programs anyone can claim.</li><li><strong>Have a school email?</strong> Unlock full pro IDEs, cloud credits, and AI assistants by verifying once with your campus email or ID.</li><li><strong>Watch renewal dates:</strong> Most academic licenses renew yearly while enrolled. Check the official rules linked on each page before building production apps.</li></ul><p>Pair student perks with <a href="/stacks">$0 starter stacks</a>, <a href="/alternatives">free alternatives</a>, and <a href="/compare">side-by-side comparisons</a>.</p></section>`,
       `<section><h2>Popular Student Developer Perks</h2>${renderOfferSummaryList(featuredStudent)}</section>`,
@@ -855,7 +859,7 @@ function renderStaticRouteSnapshot(normalizedPath: string, ctx: SsrSnapshotConte
       EDITORIAL_POLICY.lastReviewed
     )}">${escapeHtmlText(EDITORIAL_POLICY.lastReviewed)}</time>.</p><section><h2>How a Listing Becomes Verified</h2><ol>${EDITORIAL_POLICY.methodology
       .map((step) => `<li>${escapeHtmlText(step)}</li>`)
-      .join('')}</ol><p>${escapeHtmlText(EDITORIAL_POLICY.editor.reviewCadence)}</p></section><section><h2>What Counts as Free</h2><p>Permanent free tiers, completely free services, open-source software, and verified student benefits. Time-limited trials are never presented as permanent free tiers. If official docs are silent on a limit or card rule, the listing says unknown instead of guessing.</p></section><section><h2>Listings That Are Not Verified Yet</h2><p>Entries that have not passed human verification are flagged needs_review, excluded from search indexes and the sitemap, and promoted only after a checker confirms the free claim on the provider's own pages.</p></section><section><h2>Report an Error</h2><p>Email <a href="mailto:${escapeHtmlAttr(
+      .join('')}</ol><p>${escapeHtmlText(EDITORIAL_POLICY.editor.reviewCadence)}</p></section><section><h2>What Counts as Free</h2><p>Permanent free tiers, completely free services, open-source software, and verified student benefits. Time-limited trials are never presented as permanent free tiers. If official docs are silent on a limit or card rule, the listing says unknown instead of guessing.</p></section><section><h2>Listings That Are Not Verified Yet</h2><p>Entries that have not passed human verification are flagged needs_review, excluded from search indexes and the sitemap, and promoted only after a checker confirms the free claim on the provider's own pages.</p></section><section><h2>How Generosity Labels Work</h2><p>Collection and stack pages label each verified free tier deterministically from structured fields only. Generous means an ongoing free tier that needs no credit card, publishes a concrete quota, and carries no paid, trial, or fixed-expiry restriction note. Moderate means a permanently free ongoing tier (a card may be required or unstated). Limited means documented free access constrained by a card rule, expiry, or missing quota. Everything else stays unknown rather than being guessed, and trial or fixed-period offers are always called out as such.</p></section><section><h2>Report an Error</h2><p>Email <a href="mailto:${escapeHtmlAttr(
       EDITORIAL_POLICY.supportEmail
     )}">${escapeHtmlText(
       EDITORIAL_POLICY.supportEmail
@@ -1132,10 +1136,12 @@ function renderStackDetailSnapshot(
         `<li><a href="/stacks/${encodeURIComponent(s.slug)}">${escapeHtmlText(s.heading)}</a></li>`
     )
     .join('');
+  const layerRoles = stack.layers.map((l) => l.role).join(', ');
   return [
     `<main>`,
     `<h1>${escapeHtmlText(stack.heading)}</h1>`,
-    `<p>${escapeHtmlText(stack.summary)} Designed for: ${escapeHtmlText(stack.audience)}.</p>`,
+    `<p>${escapeHtmlText(stack.summary)} Designed for: ${escapeHtmlText(stack.audience)}. It combines ${stack.layers.length} verified free components—${escapeHtmlText(layerRoles)}—so you can ship without upfront billing and confirm every quota on the linked official listing.</p>`,
+    `<section><h2>Why This Stack Matters</h2><p>Every layer in ${escapeHtmlText(stack.heading)} is a complementary tool with a distinct role, so nothing overlaps and no slot forces a paid upgrade. Click any layer to inspect its documented free limits, credit card rule, and verification date straight from FreeStack.</p></section>`,
     `<section><h2>Architecture Layers (${stack.layers.length} Verified Components)</h2><ol>${layerHtml}</ol></section>`,
     renderFaqSection(`Frequently Asked Questions — ${stack.heading}`, stack.faqs),
     `<section><h2>Explore Other $0 Starter Stacks</h2><ul>${otherStacks}</ul><p>Browse <a href="/stacks">all starter stacks</a>, <a href="/alternatives">free alternatives</a>, <a href="/compare">head-to-head comparisons</a>, and <a href="/collections">curated collections</a>.</p></section>`,

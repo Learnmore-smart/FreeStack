@@ -65,6 +65,23 @@ export function MethodologyPage({ onNavigate }: MethodologyPageProps) {
 
       <section className="bg-daylight rounded-[16px] sm:rounded-[26px] p-3.5 sm:p-7 md:p-9 flex flex-col gap-2 sm:gap-3">
         <h2 className="font-[var(--font-wallop)] font-extrabold text-[18px] sm:text-[28px] tracking-[-0.02em] text-midnight-mouth">
+          How generosity labels work
+        </h2>
+        <p className="font-[var(--font-inter)] text-[12.5px] sm:text-[15px] leading-[1.5] text-ink/85 max-w-3xl">
+          Collection and stack pages label each verified free tier deterministically from structured
+          fields only — never from marketing copy. <strong>Generous</strong> means an ongoing free tier
+          that needs no credit card, publishes a concrete quota, and carries no paid, trial, or
+          fixed-expiry restriction note. <strong>Moderate</strong> means a permanently free ongoing tier
+          (a card may be required or unstated). <strong>Limited</strong> means documented free access
+          that is constrained by a card rule, expiry, or missing quota. Everything else stays{' '}
+          <strong>Unknown</strong> rather than being guessed. Trial and fixed-period offers are always
+          called out as such — FreeStack never describes a collection with trials as having zero trial
+          bait.
+        </p>
+      </section>
+
+      <section className="bg-daylight rounded-[16px] sm:rounded-[26px] p-3.5 sm:p-7 md:p-9 flex flex-col gap-2 sm:gap-3">
+        <h2 className="font-[var(--font-wallop)] font-extrabold text-[18px] sm:text-[28px] tracking-[-0.02em] text-midnight-mouth">
           Report an error
         </h2>
         <p className="font-[var(--font-inter)] text-[12.5px] sm:text-[15px] leading-[1.5] text-ink/85 max-w-3xl">

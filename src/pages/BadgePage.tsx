@@ -1,6 +1,8 @@
 import React, { useMemo, useState } from 'react';
-import { Award, Check, Copy, Home, Send } from 'lucide-react';
+import { Award, Check, Copy, Home, Layers, Send } from 'lucide-react';
 import { BADGE_OPTIONS } from '../lib/seo/seoHubs';
+import { SEO_COLLECTIONS } from '../lib/seo/collections';
+import { buildDynamicBadgeUrl } from '../lib/seo/badgeIndex';
 
 interface BadgePageProps {
   onNavigate: (path: string) => void;
@@ -214,6 +216,87 @@ export function BadgePage({ onNavigate }: BadgePageProps) {
               <span>Not listed yet? Submit your tool</span>
             </a>
           </div>
+        </div>
+      </section>
+
+      {/* Collection badge picker */}
+      <section className="bg-daylight rounded-[16px] sm:rounded-[24px] p-3.5 sm:p-7 border border-midnight-mouth/8 flex flex-col gap-3 sm:gap-4">
+        <div className="flex items-center gap-2">
+          <Layers className="w-4 h-4 sm:w-5 sm:h-5 text-midnight-mouth shrink-0" aria-hidden="true" />
+          <h2 className="font-[var(--font-wallop)] font-extrabold text-[17px] sm:text-[22px] text-midnight-mouth">
+            3. Pick a collection badge
+          </h2>
+        </div>
+        <p className="font-[var(--font-inter)] text-[12.5px] sm:text-[13.5px] text-ink/80">
+          Embed a live badge for a whole curated collection. The badge shows how many of its
+          listings are verified and updates from the build-time index.
+        </p>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
+          {SEO_COLLECTIONS.map((col) => {
+            const badgeUrl = buildDynamicBadgeUrl(`collection/${col.slug}`, ORIGIN);
+            const targetUrl = `${ORIGIN}/collections/${encodeURIComponent(col.slug)}`;
+            return (
+              <a
+                key={col.slug}
+                href={targetUrl}
+                onClick={(e) => go(e, targetUrl)}
+                className="bg-paper rounded-[14px] p-3 sm:p-4 flex flex-col gap-2 border border-midnight-mouth/12 hover:border-midnight-mouth/25 transition-colors"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-[var(--font-wallop)] font-bold text-[12.5px] sm:text-[13.5px] text-midnight-mouth">
+                    {col.shortLabel}
+                  </span>
+                  <img
+                    src={badgeUrl}
+                    alt={`${col.name} collection badge`}
+                    className="h-6 w-auto self-start"
+                  />
+                </div>
+                <p className="font-[var(--font-inter)] text-[11px] sm:text-[11.5px] text-ink/65 leading-[1.4] line-clamp-2">
+                  {col.description}
+                </p>
+              </a>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Cite FreeStack */}
+      <section className="bg-midnight-mouth rounded-[16px] sm:rounded-[24px] p-3.5 sm:p-7 text-daylight">
+        <div className="flex items-center gap-2">
+          <Send className="w-4 h-4 sm:w-5 sm:h-5 text-sunshine-yellow shrink-0" aria-hidden="true" />
+          <h2 className="font-[var(--font-wallop)] font-extrabold text-[17px] sm:text-[22px] text-daylight">
+            Cite FreeStack
+          </h2>
+        </div>
+        <p className="font-[var(--font-inter)] text-[12.5px] sm:text-[13.5px] text-daylight/90 max-w-2xl">
+          If you use FreeStack in research, a README, a report, or an article, please cite us so
+          other developers can find verified free tiers too.
+        </p>
+        <div className="mt-3 sm:mt-4 flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+          <div className="bg-daylight/10 rounded-[12px] p-3 sm:p-4 flex-1 min-w-0">
+            <span className="font-[var(--font-wallop)] font-bold text-[11px] sm:text-[11.5px] text-sunshine-yellow uppercase tracking-wider block mb-1">
+              Markdown citation
+            </span>
+            <pre className="font-mono text-[11px] sm:text-[11.5px] text-daylight/80 bg-daylight/20 rounded-[8px] p-2 sm:p-2.5 overflow-x-auto whitespace-pre-wrap break-all">
+              {'[The FreeStack](https://thefreestack.com) — a verified, account-free directory of free developer tools, AI APIs, MCP servers, and public APIs with limits and card rules cited to official HTTPS sources.'}
+            </pre>
+          </div>
+          <button
+            type="button"
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(
+                  '[The FreeStack](https://thefreestack.com) — a verified, account-free directory of free developer tools, AI APIs, MCP servers, and public APIs with limits and card rules cited to official HTTPS sources.'
+                );
+              } catch {
+                // Clipboard API unavailable
+              }
+            }}
+            className="bg-sunshine-yellow text-[#101014] font-[var(--font-wallop)] font-semibold text-[12px] sm:text-[12.5px] rounded-full px-4 py-2 sm:px-5 sm:py-2.5 shrink-0 cursor-pointer spring-pill"
+          >
+            Copy citation
+          </button>
         </div>
       </section>
     </div>

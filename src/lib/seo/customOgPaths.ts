@@ -25,6 +25,25 @@ export const CUSTOM_COLLECTION_OG_SLUGS: ReadonlySet<string> = new Set([
   'typescript-mcp-servers',
 ]);
 
+export const CUSTOM_STACK_OG_SLUGS: ReadonlySet<string> = new Set([
+  'ai-agent-mcp-app',
+  'ai-local-stack',
+  'api-development-testing-stack',
+  'cdn-tunnel-stack',
+  'ci-cd-stack',
+  'cms-content-stack',
+  'database-stack',
+  'design-collab-stack',
+  'frontend-ui-stack',
+  'full-stack-saas-mvp',
+  'monitoring-observability-stack',
+  'paas-hosting-stack',
+  'secrets-security-stack',
+  'secure-self-hosted-lab',
+  'student-hackathon-stack',
+  'vcs-git-stack',
+]);
+
 export const CUSTOM_OFFER_OG_SLUGS: ReadonlySet<string> = new Set([
   'agnes-ai-2-0-flash-multimodal',
   'agnes-image-2-0-flash-api',

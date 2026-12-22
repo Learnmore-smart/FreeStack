@@ -1,15 +1,20 @@
 import type { Offer } from '../../types/resource.ts';
+import type { SeoCollectionDefinition } from './collections.ts';
 
 export type BadgeStatusCode = 'v' | 'r' | 'u';
 export type BadgeCardCode = 'n' | 'y' | 'u';
 /** Compact tuple: `[statusCode, cardCode, verifiedYYYYMM]` */
 export type BadgeIndexEntry = readonly [BadgeStatusCode, BadgeCardCode, string];
+/** Compact tuple: `[totalCount, verifiedCount]` */
+export type CollectionBadgeEntry = readonly [number, number];
 
 export interface BadgeIndexFile {
   schemaVersion: string;
   generatedAt: string;
   total: number;
   entries: Record<string, BadgeIndexEntry>;
+  /** Per-collection totals: [total matching offers, verified matching offers]. */
+  collections?: Record<string, CollectionBadgeEntry>;
 }
 
 const SLUG_RE = /^[a-z0-9-]{1,140}$/;
@@ -36,7 +41,11 @@ export function toBadgeEntry(offer: Offer): BadgeIndexEntry {
   return [statusCode, cardCode, toYearMonth(offer.verification.last_verified_at)];
 }
 
-export function buildBadgeIndex(offers: readonly Offer[], generatedAt?: string): BadgeIndexFile {
+export function buildBadgeIndex(
+  offers: readonly Offer[],
+  collections?: readonly SeoCollectionDefinition[],
+  generatedAt?: string,
+): BadgeIndexFile {
   const entries: Record<string, BadgeIndexEntry> = {};
   const sorted = [...offers].sort((a, b) => a.identity.slug.localeCompare(b.identity.slug));
   let total = 0;
@@ -46,11 +55,30 @@ export function buildBadgeIndex(offers: readonly Offer[], generatedAt?: string):
     entries[slug] = toBadgeEntry(offer);
     total += 1;
   }
+
+  const collectionCounts: Record<string, CollectionBadgeEntry> = {};
+  if (collections) {
+    for (const col of collections) {
+      let totalMatching = 0;
+      let verifiedMatching = 0;
+      for (const offer of offers) {
+        if (col.matchesOffer(offer)) {
+          totalMatching += 1;
+          if (offer.verification.status === 'verified') verifiedMatching += 1;
+        }
+      }
+      collectionCounts[col.slug] = [totalMatching, verifiedMatching];
+    }
+  }
+
   return {
     schemaVersion: '1.0.0',
     generatedAt: generatedAt ?? new Date().toISOString().slice(0, 10),
     total,
     entries,
+    ...(Object.keys(collectionCounts).length > 0
+      ? { collections: collectionCounts }
+      : {}),
   };
 }
 
@@ -121,6 +149,48 @@ export function renderBadgeSvgForEntry(entry: BadgeIndexEntry | null): string {
     } else {
       message = ym ? `Listed · ${ym}` : 'Listed';
     }
+  }
+  const label = 'FreeStack';
+  const leftWidth = Math.max(76, estimateBadgeTextWidth(label) + 22);
+  const rightWidth = Math.max(82, estimateBadgeTextWidth(message) + 22);
+  const totalWidth = leftWidth + rightWidth + 4;
+  const aria = escapeBadgeXml(`${label}: ${message}`);
+  return [
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${totalWidth}" height="24" role="img" aria-label="${aria}">`,
+    `  <title>${aria}</title>`,
+    `  <rect width="${totalWidth}" height="24" rx="12" fill="#101014"/>`,
+    `  <rect x="${leftWidth}" y="2" width="${rightWidth + 2}" height="20" rx="10" fill="${color}"/>`,
+    `  <text x="${(leftWidth / 2).toFixed(1)}" y="16" fill="#f7f5f0" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="11" font-weight="800" text-anchor="middle">${escapeBadgeXml(label)}</text>`,
+    `  <text x="${(leftWidth + rightWidth / 2).toFixed(1)}" y="16" fill="#101014" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="11" font-weight="700" text-anchor="middle">${escapeBadgeXml(message)}</text>`,
+    `</svg>`,
+    '',
+  ].join('\n');
+}
+
+/**
+ * Renders a collection badge: `FreeStack: X Verified · Y Total` when counts
+ * differ, or `FreeStack: X Verified` when every matching offer is verified.
+ */
+export function renderCollectionBadgeSvg(
+  slug: string,
+  entry: CollectionBadgeEntry | null,
+): string {
+  const total = entry?.[0] ?? 0;
+  const verified = entry?.[1] ?? 0;
+  let message: string;
+  let color: string;
+  if (total > 0 && verified === total) {
+    message = `${total} Verified`;
+    color = '#7cd88b';
+  } else if (verified > 0) {
+    message = `${verified} Verified · ${total} Total`;
+    color = '#ffd644';
+  } else if (total > 0) {
+    message = `${total} Listings`;
+    color = '#e5e2db';
+  } else {
+    message = 'Not Listed';
+    color = '#e5e2db';
   }
   const label = 'FreeStack';
   const leftWidth = Math.max(76, estimateBadgeTextWidth(label) + 22);

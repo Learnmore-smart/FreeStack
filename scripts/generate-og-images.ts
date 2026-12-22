@@ -6,7 +6,13 @@ import type { CategoryColorToken, Offer } from '../src/types/resource.ts';
 import { loadOffersFromDisk } from '../src/lib/data/nodeLoader.ts';
 import { compareOffersByPopularity } from '../src/lib/filters/popularityRankings.ts';
 import { SEO_COLLECTIONS } from '../src/lib/seo/collections.ts';
-import { CUSTOM_REPORT_OG_SLUGS } from '../src/lib/seo/customOgPaths.ts';
+import { STACK_BLUEPRINTS } from '../src/lib/seo/seoHubs.ts';
+import {
+  CUSTOM_COLLECTION_OG_SLUGS,
+  CUSTOM_OFFER_OG_SLUGS,
+  CUSTOM_REPORT_OG_SLUGS,
+  CUSTOM_STACK_OG_SLUGS,
+} from '../src/lib/seo/customOgPaths.ts';
 import {
   CATALOG_NO_CARD_OFFERS,
   CATALOG_TOTAL_OFFERS,
@@ -296,16 +302,19 @@ function selectTopOffers(offers: Offer[]): Offer[] {
 
 async function main() {
   const offers = loadOffersFromDisk(ROOT_DIR);
+  const STACKS_ONLY = process.argv.includes('--stacks-only');
 
   // Clean generated subdirectories so stale slugs never linger.
-  for (const sub of ['report', 'collection', 'offer']) {
+  const subsToClean = STACKS_ONLY ? ['stack'] : ['report', 'collection', 'offer', 'stack'];
+  for (const sub of subsToClean) {
     fs.rmSync(path.join(PUBLIC_OG_DIR, sub), { recursive: true, force: true });
     fs.mkdirSync(path.join(PUBLIC_OG_DIR, sub), { recursive: true });
   }
 
   const jobs: OgCardSpec[] = [];
 
-  // 1. Annual Report OG image
+  // 1. Annual Report OG image (skipped in --stacks-only mode)
+  if (!STACKS_ONLY)
   jobs.push({
     outPath: path.join(PUBLIC_OG_DIR, 'report', 'free-tier-state-2026.png'),
     eyebrow: '2026 Open Data Report',
@@ -323,25 +332,44 @@ async function main() {
 
   // 2. All curated Collection OG images
   const collectionSlugs: string[] = [];
-  for (const col of SEO_COLLECTIONS) {
-    const count = offers.filter((o) => col.matchesOffer(o)).length;
+  if (!STACKS_ONLY) {
+    for (const col of SEO_COLLECTIONS) {
+      const count = offers.filter((o) => col.matchesOffer(o)).length;
+      jobs.push({
+        outPath: path.join(PUBLIC_OG_DIR, 'collection', `${col.slug}.png`),
+        eyebrow: col.heroEyebrow,
+        title: col.heroHeading,
+        subtitle: col.description,
+        pills: ['Zero Trial Bait', 'Official Docs Cited', `${formatCatalogCount(count)} Listings`],
+        accentToken: col.accentColor,
+        sideValue: formatCatalogCount(count),
+        sideLabel: col.shortLabel,
+      });
+      collectionSlugs.push(col.slug);
+    }
+  }
+
+  // 2b. All 16 starter stack OG images (uniform, not just the new ones)
+  const stackSlugs: string[] = [];
+  for (const stack of STACK_BLUEPRINTS) {
     jobs.push({
-      outPath: path.join(PUBLIC_OG_DIR, 'collection', `${col.slug}.png`),
-      eyebrow: col.heroEyebrow,
-      title: col.heroHeading,
-      subtitle: col.description,
-      pills: ['Zero Trial Bait', 'Official Docs Cited', `${formatCatalogCount(count)} Listings`],
-      accentToken: col.accentColor,
-      sideValue: formatCatalogCount(count),
-      sideLabel: col.shortLabel,
+      outPath: path.join(PUBLIC_OG_DIR, 'stack', `${stack.slug}.png`),
+      eyebrow: 'Starter Stack',
+      title: stack.heading,
+      subtitle: stack.summary,
+      pills: ['$0 / month', `${stack.layers.length} layers`, 'Official Docs Cited'],
+      accentToken: stack.accentColor,
+      sideValue: '$0',
+      sideLabel: 'Verified Stack',
     });
-    collectionSlugs.push(col.slug);
+    stackSlugs.push(stack.slug);
   }
 
   // 3. Top highest-value verified Offer OG images
-  const topOffers = selectTopOffers(offers);
   const offerSlugs: string[] = [];
-  for (const offer of topOffers) {
+  if (!STACKS_ONLY) {
+    const topOffers = selectTopOffers(offers);
+    for (const offer of topOffers) {
     const cardLabel =
       offer.access.requirements.card_required === 'not_required'
         ? 'No Credit Card'
@@ -374,6 +402,7 @@ async function main() {
     });
     offerSlugs.push(offer.identity.slug);
   }
+  }
 
   let totalFiles = 0;
   let maxSize = 0;
@@ -385,12 +414,21 @@ async function main() {
     if (size > maxSize) maxSize = size;
   });
 
+  // Merge-safe manifest/fingerprint: in --stacks-only mode the collection and
+  // offer jobs are skipped, so carry their existing manifest sets forward
+  // instead of clobbering them with empty arrays.
+  const effectiveCollectionSlugs = STACKS_ONLY
+    ? [...CUSTOM_COLLECTION_OG_SLUGS]
+    : collectionSlugs;
+  const effectiveOfferSlugs = STACKS_ONLY ? [...CUSTOM_OFFER_OG_SLUGS] : offerSlugs;
+
   // Record the catalog counts baked into the cards so `check:og` can detect a
   // catalog refresh that left the committed PNGs stale.
   const fingerprint: {
     catalog: { total: number; verified: number; noCard: number };
     report: string[];
     collections: string[];
+    stacks: string[];
     offers: string[];
   } = {
     catalog: {
@@ -399,14 +437,16 @@ async function main() {
       noCard: CATALOG_NO_CARD_OFFERS,
     },
     report: [...CUSTOM_REPORT_OG_SLUGS].sort(),
-    collections: collectionSlugs.slice().sort(),
-    offers: offerSlugs.slice().sort(),
+    collections: effectiveCollectionSlugs.slice().sort(),
+    stacks: stackSlugs.slice().sort(),
+    offers: effectiveOfferSlugs.slice().sort(),
   };
   fs.writeFileSync(FINGERPRINT_PATH, `${JSON.stringify(fingerprint, null, 2)}\n`, 'utf-8');
 
   // Emit lightweight lookup manifest so htmlMeta.ts never emits a 404 OG URL.
-  collectionSlugs.sort();
-  offerSlugs.sort();
+  effectiveCollectionSlugs.sort();
+  stackSlugs.sort();
+  effectiveOfferSlugs.sort();
   const manifestSource = `/**
  * Auto-generated by scripts/generate-og-images.ts — do not edit manually.
  * Lists slugs that have dedicated static 1200x630 PNG OG images under /og/.
@@ -416,17 +456,21 @@ export const CUSTOM_REPORT_OG_SLUGS: ReadonlySet<string> = new Set([
 ]);
 
 export const CUSTOM_COLLECTION_OG_SLUGS: ReadonlySet<string> = new Set([
-${collectionSlugs.map((s) => `  '${s}',`).join('\n')}
+${effectiveCollectionSlugs.map((s) => `  '${s}',`).join('\n')}
+]);
+
+export const CUSTOM_STACK_OG_SLUGS: ReadonlySet<string> = new Set([
+${stackSlugs.map((s) => `  '${s}',`).join('\n')}
 ]);
 
 export const CUSTOM_OFFER_OG_SLUGS: ReadonlySet<string> = new Set([
-${offerSlugs.map((s) => `  '${s}',`).join('\n')}
+${effectiveOfferSlugs.map((s) => `  '${s}',`).join('\n')}
 ]);
 `;
   fs.writeFileSync(MANIFEST_PATH, manifestSource, 'utf-8');
 
   console.log(
-    `[og] Generated ${totalFiles} PNGs (1 report, ${collectionSlugs.length} collections, ${offerSlugs.length} offers). Max=${(maxSize / 1024).toFixed(1)} KB, Avg=${(sumSize / totalFiles / 1024).toFixed(1)} KB, Total=${(sumSize / 1048576).toFixed(2)} MB.`
+    `[og] Generated ${totalFiles} PNGs (1 report, ${collectionSlugs.length} collections, ${stackSlugs.length} stacks, ${offerSlugs.length} offers). Max=${(maxSize / 1024).toFixed(1)} KB, Avg=${(sumSize / totalFiles / 1024).toFixed(1)} KB, Total=${(sumSize / 1048576).toFixed(2)} MB.`
   );
 }
 

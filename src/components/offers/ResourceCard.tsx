@@ -4,6 +4,7 @@ import {
   Bookmark,
   Check,
   CheckCircle2,
+  CreditCard,
   AlertCircle,
   Clock,
   GraduationCap,
@@ -29,6 +30,10 @@ interface ResourceCardProps {
   onNavigate: (path: string) => void;
   surface?: 'daylight' | 'paper';
   priority?: boolean;
+  /** Optional generosity badge (e.g. Generous / Moderate / Limited free tier). */
+  badge?: { label: string; color: string };
+  /** Optional secondary badge (e.g. Free Plan / Student Credits on /students). */
+  secondaryBadge?: { label: string };
 }
 
 export const ResourceCard = memo(function ResourceCard({
@@ -36,6 +41,8 @@ export const ResourceCard = memo(function ResourceCard({
   onNavigate,
   surface = 'daylight',
   priority = false,
+  badge,
+  secondaryBadge,
 }: ResourceCardProps) {
   const { isSaved, toggleSave } = useSavedOffers();
   const [sharedFeedback, setSharedFeedback] = useState(false);
@@ -173,6 +180,35 @@ export const ResourceCard = memo(function ResourceCard({
               >
                 <CheckCircle2 className="w-2.5 h-2.5 sm:w-3 sm:h-3 shrink-0" aria-hidden="true" />
                 <span>No Student ID Req.</span>
+              </span>
+            )}
+
+            {secondaryBadge && (
+              <span
+                data-testid={`student-tier-badge-${offer.identity.slug}`}
+                className="bg-sunshine-yellow/70 text-[#101014] font-[var(--font-wallop)] font-semibold text-[10px] sm:text-[11px] leading-none rounded-full px-1.5 sm:px-2.5 py-0.5 sm:py-1 inline-flex items-center gap-1 shrink-0 whitespace-nowrap"
+              >
+                <GraduationCap className="w-2.5 h-2.5 sm:w-3 sm:h-3 shrink-0" aria-hidden="true" />
+                <span>{secondaryBadge.label}</span>
+              </span>
+            )}
+
+            {badge && (
+              <span
+                data-testid={`generosity-badge-${offer.identity.slug}`}
+                className={`bg-daylight text-[#101014] font-[var(--font-wallop)] font-semibold text-[10px] sm:text-[11px] leading-none rounded-full px-1.5 sm:px-2.5 py-0.5 sm:py-1 inline-flex items-center gap-1 shrink-0 whitespace-nowrap border ${
+                  badge.color === '#1b8a44'
+                    ? 'border-grass-green/40 bg-grass-green/20'
+                    : badge.color === '#b88200'
+                      ? 'border-sunshine-yellow/55 bg-sunshine-yellow/30'
+                      : badge.color === '#c95c06'
+                        ? 'border-paper text-midnight-mouth/85'
+                        : 'border-transparent text-midnight-mouth/60'
+                }`}
+                style={{ borderColor: badge.color }}
+              >
+                <CreditCard className="w-2.5 h-2.5 sm:w-3 sm:h-3 shrink-0" aria-hidden="true" />
+                <span>{badge.label}</span>
               </span>
             )}
           </div>

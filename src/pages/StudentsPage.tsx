@@ -1,5 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { GraduationCap, Home, CheckCircle2 } from 'lucide-react';
+import {
+  GraduationCap,
+  Home,
+  CheckCircle2,
+  Copy,
+} from 'lucide-react';
 import {
   useDebouncedValue,
   usePaginatedOffersQuery,
@@ -13,6 +18,15 @@ import {
 } from '../components/offers/CardGridSkeleton';
 import { SecondarySlabIllustration } from '../components/illustrations/SecondarySlabIllustrations';
 import { SearchBar } from '../components/search/SearchBar';
+import {
+  classifyTierGenerosity,
+  formatGenerosityBadge,
+  getStudentTierBadge,
+} from '../lib/seo/tierGenerosity';
+import type {
+  CollectionSummariesFile,
+  CollectionSummaryEntry,
+} from '../lib/seo/collectionSummary';
 
 interface StudentsPageProps {
   searchParams?: URLSearchParams;
@@ -106,6 +120,24 @@ export function StudentsPage({ searchParams, onNavigate }: StudentsPageProps) {
   const studentsSummary = facets?.studentsSummary;
   const generalStudentEligible = studentsSummary?.generalStudentEligible ?? [];
 
+  // Build-time students summary (full-catalog totals) — never loaded-row counts.
+  const [studentSummary, setStudentSummary] = useState<CollectionSummaryEntry | null>(null);
+  useEffect(() => {
+    let active = true;
+    fetch('/_data/collection-summaries.json')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: CollectionSummariesFile | null) => {
+        if (!active || !data?.students) return;
+        setStudentSummary(data.students);
+      })
+      .catch(() => {
+        // Dev/Express without the static artifact: lead stays hidden.
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   return (
     <div className="max-w-[1360px] mx-auto px-3 sm:px-6 lg:px-8 pt-2 sm:pt-5 pb-8 sm:pb-12 flex flex-col gap-3 sm:gap-7">
       {/* Compact Grass Green Student Slab with Explicit Student ID Requirement Callout at Top */}
@@ -151,6 +183,31 @@ export function StudentsPage({ searchParams, onNavigate }: StudentsPageProps) {
           <SecondarySlabIllustration variant="students" />
         </div>
       </section>
+
+      {/* Dynamic student-benefits lead (build-time totals) */}
+      {studentSummary && studentSummary.total > 0 && (
+        <section className="bg-sunshine-yellow/10 rounded-[16px] sm:rounded-[24px] p-3.5 sm:p-6 border border-sunshine-yellow/20 flex flex-col gap-2">
+          <div className="flex items-start gap-2">
+            <span className="shrink-0 text-midnight-mouth font-[var(--font-wallop)] font-bold text-[11px] uppercase tracking-wider">
+              At a glance
+            </span>
+            <span className="font-[var(--font-inter)] text-[12px] sm:text-[13px] text-ink/80 leading-[1.5]">
+              {studentSummary.plain}
+            </span>
+          </div>
+          <div className="flex flex-wrap gap-2 text-[11px] sm:text-[11.5px] font-[var(--font-inter)] text-ink/60 tabular-nums">
+            <span>
+              {studentSummary.generous.toLocaleString('en-US')} generous
+            </span>
+            <span>
+              {studentSummary.moderate.toLocaleString('en-US')} permanently free
+            </span>
+            <span>
+              {studentSummary.noCard.toLocaleString('en-US')} no credit card
+            </span>
+          </div>
+        </section>
+      )}
 
       {/* Verification Filter + Smooth Track Tabs */}
       <div className="flex flex-col gap-1.5 sm:gap-2">
@@ -268,14 +325,23 @@ export function StudentsPage({ searchParams, onNavigate }: StudentsPageProps) {
                 isTransitioning ? 'opacity-75' : 'opacity-100'
               }`}
             >
-              {displayedStudentOffers.map((offer, idx) => (
-                <ResourceCard
-                  key={offer.identity.slug}
-                  offer={offer}
-                  onNavigate={onNavigate}
-                  priority={idx < 4}
-                />
-              ))}
+              {displayedStudentOffers.map((offer, idx) => {
+                const verdict = classifyTierGenerosity(offer);
+                const gBadge = formatGenerosityBadge(verdict.label);
+                return (
+                  <ResourceCard
+                    key={offer.identity.slug}
+                    offer={offer}
+                    onNavigate={onNavigate}
+                    priority={idx < 4}
+                    badge={{
+                      label: `${gBadge.label} free tier`,
+                      color: gBadge.color,
+                    }}
+                    secondaryBadge={{ label: getStudentTierBadge(offer) }}
+                  />
+                );
+              })}
             </div>
 
             <InfiniteLoadMore
@@ -295,9 +361,22 @@ export function StudentsPage({ searchParams, onNavigate }: StudentsPageProps) {
             No student ID needed (free for everyone)
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-4">
-            {generalStudentEligible.map((offer) => (
-              <ResourceCard key={offer.identity.id} offer={offer} onNavigate={onNavigate} />
-            ))}
+            {generalStudentEligible.map((offer) => {
+              const verdict = classifyTierGenerosity(offer);
+              const gBadge = formatGenerosityBadge(verdict.label);
+              return (
+                <ResourceCard
+                  key={offer.identity.id}
+                  offer={offer}
+                  onNavigate={onNavigate}
+                  badge={{
+                    label: `${gBadge.label} free tier`,
+                    color: gBadge.color,
+                  }}
+                  secondaryBadge={{ label: getStudentTierBadge(offer) }}
+                />
+              );
+            })}
           </div>
         </section>
       )}

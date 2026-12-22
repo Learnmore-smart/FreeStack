@@ -1,5 +1,14 @@
-import React, { useMemo, useState } from 'react';
-import { ArrowLeft, ArrowRight, HelpCircle, Layers, Search, X } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  Copy,
+  HelpCircle,
+  Layers,
+  Search,
+  X,
+} from 'lucide-react';
 import {
   getSeoCollectionBySlug,
   type SeoCollectionDefinition,
@@ -22,6 +31,12 @@ import {
   formatEvidenceTypeLabel,
   inferEvidenceType,
 } from '../lib/seo/offerStructuredFacts';
+import {
+  buildCollectionMarkdown,
+  type CollectionSummariesFile,
+  type CollectionSummaryEntry,
+} from '../lib/seo/collectionSummary';
+import { classifyTierGenerosity, formatGenerosityBadge } from '../lib/seo/tierGenerosity';
 
 const COMPARISON_TABLE_SLUGS = new Set([
   'free-llm-apis',
@@ -52,6 +67,7 @@ export function CollectionDetailPage({
   const [frictionFilter, setFrictionFilter] = useState<'all' | 'zero_friction' | 'no_intl_card'>('all');
   const [sortCol, setSortCol] = useState<'name' | 'verified'>('verified');
   const debouncedQuery = useDebouncedValue(localQuery.trim(), 180);
+  const [copiedMarkdown, setCopiedMarkdown] = useState<boolean>(false);
 
   const effectiveQueryString = useMemo(() => {
     if (!collection) return '';
@@ -78,6 +94,37 @@ export function CollectionDetailPage({
       .sort();
     return dates[dates.length - 1] ?? null;
   }, [items]);
+
+  // Build-time summary (full-catalog totals) from /_data/collection-summaries.json,
+  // emitted by scripts/build-pages.ts. Never computed from client-loaded rows.
+  const [summary, setSummary] = useState<CollectionSummaryEntry | null>(null);
+  useEffect(() => {
+    if (!collection) return;
+    let active = true;
+    fetch('/_data/collection-summaries.json')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: CollectionSummariesFile | null) => {
+        if (!active || !data?.collections) return;
+        setSummary(data.collections[collection.slug] ?? null);
+      })
+      .catch(() => {
+        // Dev/Express without the static artifact: lead stays hidden rather
+        // than showing loaded-row numbers as collection totals.
+      });
+    return () => {
+      active = false;
+    };
+  }, [collection]);
+
+  const collectionMarkdown = useMemo(() => {
+    if (!collection) return '';
+    return buildCollectionMarkdown(
+      collection,
+      items.filter((o) => o.verification.status === 'verified'),
+      20,
+      summary?.total,
+    );
+  }, [collection, items, summary]);
 
   const filteredTableItems = useMemo(() => {
     let list = items;
@@ -230,6 +277,25 @@ export function CollectionDetailPage({
           )}
         </div>
       </section>
+
+      {/* Dynamic answer-first collection lead (build-time totals) */}
+      {summary && collection && !debouncedQuery && (
+        <section className="bg-grass-green/10 rounded-[16px] sm:rounded-[24px] p-3.5 sm:p-6 border border-grass-green/20 flex flex-col gap-2">
+          <div className="flex items-start gap-2">
+            <span className="shrink-0 text-grass-green font-[var(--font-wallop)] font-bold text-[11px] uppercase tracking-wider">
+              Answer-first
+            </span>
+            <span className="font-[var(--font-inter)] text-[12px] sm:text-[13px] text-ink/80 leading-[1.5]">
+              {summary.plain}{' '}
+              {summary.generous > 0 &&
+                `${summary.generous.toLocaleString('en-US')} generous (ongoing, no card, documented quota). `}
+              {summary.noCard > 0 &&
+                `${summary.noCard.toLocaleString('en-US')} need no credit card. `}
+              See each listing for exact quotas and official sources.
+            </span>
+          </div>
+        </section>
+      )}
 
       {/* Editorial Context */}
       <section className="bg-daylight rounded-[15px] sm:rounded-[22px] p-3.5 sm:p-6">
@@ -487,13 +553,22 @@ console.log(res.status, data);`}
         ) : (
           <>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4">
-              {items.map((offer) => (
-                <ResourceCard
-                  key={offer.identity.slug}
-                  offer={offer}
-                  onNavigate={onNavigate}
-                />
-              ))}
+              {items.map((offer) => {
+                const verdict = offer ? classifyTierGenerosity(offer) : null;
+                const gBadge = verdict ? formatGenerosityBadge(verdict.label) : null;
+                return (
+                  <ResourceCard
+                    key={offer.identity.slug}
+                    offer={offer}
+                    onNavigate={onNavigate}
+                    badge={
+                      gBadge
+                        ? { label: `${gBadge.label} free tier`, color: gBadge.color }
+                        : undefined
+                    }
+                  />
+                );
+              })}
             </div>
             <InfiniteLoadMore
               hasMore={hasMore}
@@ -504,6 +579,41 @@ console.log(res.status, data);`}
           </>
         )}
       </section>
+
+      {/* Top-20 Markdown comparison export with attribution */}
+      {collection && collectionMarkdown && (
+        <section className="bg-daylight rounded-[16px] sm:rounded-[24px] p-4 sm:p-7 flex flex-col gap-3 sm:gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 sm:items-start sm:justify-between">
+            <div>
+              <p className="font-[var(--font-mono)] font-bold text-[10.5px] sm:text-[11px] uppercase tracking-wider text-ink/65">
+                Export comparison (Markdown)
+              </p>
+              <p className="font-[var(--font-inter)] text-[12px] sm:text-[13px] text-ink/80">
+                Top {Math.min(20, summary?.total ?? items.length)} verified rows, in table order, with attribution.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(collectionMarkdown);
+                  setCopiedMarkdown(true);
+                  setTimeout(() => setCopiedMarkdown(false), 2000);
+                } catch {
+                  // Clipboard API unavailable
+                }
+              }}
+              className="bg-midnight-mouth text-daylight font-[var(--font-wallop)] font-semibold text-[12px] sm:text-[12.5px] rounded-full px-3.5 py-1.5 shrink-0 cursor-pointer spring-pill"
+            >
+              <Copy className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span>{copiedMarkdown ? 'Copied' : 'Copy Markdown'}</span>
+            </button>
+          </div>
+          <pre className="font-mono text-[11px] sm:text-[11.5px] text-ink/70 bg-paper rounded-[10px] p-3 sm:p-4 overflow-x-auto whitespace-pre-wrap break-all border border-midnight-mouth/10">
+            {collectionMarkdown}
+          </pre>
+        </section>
+      )}
 
       {/* Visible FAQ Section (mirrors FAQPage JSON-LD 1:1) */}
       <section className="bg-daylight rounded-[16px] sm:rounded-[24px] p-4 sm:p-7 flex flex-col gap-3 sm:gap-4">

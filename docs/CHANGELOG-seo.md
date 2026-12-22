@@ -4,6 +4,29 @@ All work preserves FreeStack's non-negotiable promises: zero cookies, zero accou
 
 ---
 
+## Phase 5 - Link Magnets, Stack Blueprints & Generosity Labels (2026-12-22)
+
+- **16 starter stack blueprints** (`src/lib/seo/seoHubs.ts`): expanded `STACK_BLUEPRINTS` from 4 to 16, each layer carrying a unique `slot` so no two tools compete in the same stack position. Dropped `no-card-database-stack`; added `api-development-testing-stack`. All 60 layer slugs resolve to verified offers (asserted in `seoAndAiVisibility.test.ts`).
+- **Deterministic generosity labels** (`src/lib/seo/tierGenerosity.ts` + tests): first-match-wins, verified-only classifier reading existing structured fields (ongoing + no-card + documented quota + no blocker = `Generous`; permanently free ongoing = `Moderate`; constrained = `Limited`; insufficient data = `Unknown`). Never guesses `not_required`. Aggregates per-collection rollups and honest trial/credit wording that never claims "zero trial bait" when trials exist.
+- **AI-citable collection roundups** (`src/lib/seo/collectionSummary.ts` + tests): answer-first dynamic lead computed from structured fields, plus top-20 verified Markdown comparison export in visible table order ending with total count + attribution link to the collection page.
+- **Entity disambiguation** (`src/lib/server/htmlMeta.ts`): Organization JSON-LD founder is now `Person` Aniket Kolsepatil → `https://github.com/aniketkolse`; positive `disambiguatingDescription`; `sameAs` limited to the live verified GitHub repo URL.
+- **Embeddable collection badges**: `functions/badge/collection/[slug].js` + Express parity route in `createApp.ts`, backed by per-collection `[total, verified]` counts in `_data/badge-index.json` (`src/lib/seo/badgeIndex.ts`). `/badge` gained a collection picker and a "Cite FreeStack" block.
+- **OG images for all 16 stacks**: `scripts/generate-og-images.ts --stacks-only` generates uniform 1200×630 stack PNGs and merges stack slugs into `src/lib/seo/customOgPaths.ts` (`CUSTOM_STACK_OG_SLUGS`) and `data/og-fingerprint.json`; `scripts/check-og-images.ts` gained a stack dimension (verifies 254 images total).
+- **Off-site backlink playbook**: added `docs/seo/BACKLINK-PLAYBOOK.md` (owner-facing outreach playbook; no live submissions run).
+- **Post-audit fixes (2026-12-22)**: wired stack HowTo JSON-LD into `htmlMeta.ts` (previously built but unemitted); hash customizer now re-renders on `hashchange`; collection/students leads and Markdown totals now come from build-time `/_data/collection-summaries.json` (full `matchesOffer` + verified sets) instead of client-loaded rows, with matching SSR leads; `/students` cards gained a deterministic Free Plan vs Student Credits secondary badge (`getStudentTierBadge`); `--stacks-only` OG generation is now merge-safe (preserves collection/offer manifest sets); added the catalog invariant test (generosity tiers partition all 8,273 verified offers; Generous verdicts are strict); documented generosity labels on `/methodology` (page + SSR) and a Cite FreeStack block on `/for-providers`; fixed stale "Four complete" copy on `/stacks`.
+
+---
+
+## Phase 5 - Repository Hygiene, CI Split & Structured-Data Guards (2026-12-21)
+
+- **Generated/evidence artifacts untracked**: `data/gaps.csv` and `docs/archive/` moved out of the index and into `.gitignore` (files kept locally; no history rewrite). Added `npm run gaps:export` and `npm run og:generate` so both are reproducible on demand. Recorded as **D10** in `docs/seo/DECISIONS.md`.
+- **OG integrity guard**: added `scripts/check-og-images.ts` (`npm run check:og`) plus `data/og-fingerprint.json`. Fails when a manifest slug has no PNG, a PNG has no manifest entry, an offer/collection slug disappeared from the catalog, or the catalog counts baked into the cards changed since generation. Now verifies 238 images (1 report, 16 collections, 210 offers, 11 categories).
+- **Structured-metadata coverage report**: `validate:data` prints coverage for `access.quotas`, resolved `card_required`, `metadata.evidence_type`, and extra requirements, and warns only when coverage regresses more than `0.5pp` below `data/structured-coverage.json`. It also warns when a declared `evidence_type` disagrees with the offer's `evidence.sources[]` types.
+- **CI split**: the single `verify` job became `quality` (lint, catalog validation, internal inlinks, OG guard, audit; 10 min) and `build` (Pages build, tests, production build, perf + SEO gates; 30 min), so a slow Pages build can no longer time out the whole suite.
+- **Verified, no change needed**: duplicate IndexNow key `d757...txt` is intentionally retired (active key `3a935...txt`); `/badge/<slug>.svg` returns `200 image/svg+xml` and `404` for unknown slugs; `enrich-mcp` runs with `contents: read` and only publishes a workflow artifact.
+
+---
+
 ## Phase 5 - Repository Hygiene, CI Split & Structured-Data Guards (2026-12-21)
 
 - **Generated/evidence artifacts untracked**: `data/gaps.csv` and `docs/archive/` moved out of the index and into `.gitignore` (files kept locally; no history rewrite). Added `npm run gaps:export` and `npm run og:generate` so both are reproducible on demand. Recorded as **D10** in `docs/seo/DECISIONS.md`.

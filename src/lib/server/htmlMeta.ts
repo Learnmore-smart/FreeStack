@@ -32,7 +32,9 @@ import {
   CUSTOM_COLLECTION_OG_SLUGS,
   CUSTOM_OFFER_OG_SLUGS,
   CUSTOM_REPORT_OG_SLUGS,
+  CUSTOM_STACK_OG_SLUGS,
 } from '../seo/customOgPaths.ts';
+import { buildStackHowToJsonLd } from '../seo/stackShare.ts';
 import {
   isQualityTierNoindexEnabled,
   shouldNoindexForQualityTier,
@@ -355,10 +357,14 @@ export function resolveRouteMeta(
                   url: `${cleanSiteUrl}/`,
                   description: BRAND_SHORT_DESCRIPTION,
                   email: EDITORIAL_POLICY.supportEmail,
+                  disambiguatingDescription:
+                    'Independent, open-source, account-free directory of verified free developer tools, AI APIs, MCP servers, public APIs, cloud tiers, and student benefits, maintained in the open by the FreeStack project.',
                   founder: {
-                    '@type': 'Organization',
-                    name: EDITORIAL_POLICY.editor.name,
-                    url: EDITORIAL_POLICY.editor.profileUrl,
+                    '@type': 'Person',
+                    name: EDITORIAL_POLICY.namedEditor.name,
+                    url: EDITORIAL_POLICY.namedEditor.profileUrl,
+                    sameAs: [EDITORIAL_POLICY.namedEditor.profileUrl],
+                    jobTitle: EDITORIAL_POLICY.namedEditor.role,
                   },
                   logo: {
                     '@type': 'ImageObject',
@@ -1066,12 +1072,21 @@ export function resolveRouteMeta(
       const stackOffers = stack.layers
         .map((l) => Map.prototype.get.call(offerBySlug, l.slug) as Offer | undefined)
         .filter((o): o is Offer => Boolean(o));
+      const offersBySlug: Record<string, Offer> = {};
+      for (const o of stackOffers) offersBySlug[o.identity.slug] = o;
+      const howToNode = buildStackHowToJsonLd(stack, offersBySlug);
       return {
         status: 200,
         title: stack.title,
         description: stack.description,
         canonicalUrl,
         robots: hasQueryParams ? 'noindex, follow' : INDEX_ROBOTS,
+        ...(CUSTOM_STACK_OG_SLUGS.has(stack.slug)
+          ? {
+              ogImagePath: `/og/stack/${stack.slug}.png`,
+              ogImageAlt: `${stack.heading} — FreeStack`,
+            }
+          : {}),
         jsonLd: {
           '@context': 'https://schema.org',
           '@graph': [
@@ -1101,6 +1116,7 @@ export function resolveRouteMeta(
               ],
             },
             toFaqPageNode(stack.faqs),
+            ...(howToNode ? [howToNode] : []),
           ],
         },
       };

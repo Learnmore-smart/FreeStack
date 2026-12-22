@@ -887,6 +887,8 @@ export interface StackBlueprintDefinition {
     role: string;
     slug: string;
     why: string;
+    /** Unique architecture slot within this stack (no competing tools in the same slot). */
+    slot: string;
   }[];
   faqs: readonly SeoFaqItem[];
 }
@@ -903,12 +905,12 @@ export const STACK_BLUEPRINTS: readonly StackBlueprintDefinition[] = [
     audience: 'AI engineers, indie hackers & hackathon builders',
     accentColor: 'bubblegum-pink',
     layers: [
-      { role: 'Primary Free LLM API', slug: 'nvidia-nim-free-api-catalog', why: 'High-throughput OpenAI-compatible NIM endpoints with zero billing friction.' },
-      { role: 'Multimodal Fallback LLM', slug: 'google-ai-studio-gemini-free', why: 'Long context window and vision/audio inputs for free prototyping.' },
-      { role: 'Agent Streaming SDK', slug: 'vercel-ai-sdk-open-source', why: 'Clean TypeScript abstractions for streaming, tool calls, and structured output.' },
-      { role: 'MCP Debugger', slug: 'official-mcp-inspector', why: 'Inspect tools, prompts, and resources while developing MCP servers locally.' },
-      { role: 'Browser Automation MCP', slug: 'chrome-devtools-mcp-official', why: 'Official Chrome MCP server for testing UI, console logs, and traces.' },
-      { role: 'Code Sandbox', slug: 'e2b-code-interpreter-sandboxes-free', why: 'Isolated cloud sandboxes for safely executing agent-generated code.' },
+      { role: 'Primary Free LLM API', slug: 'nvidia-nim-free-api-catalog', why: 'High-throughput OpenAI-compatible NIM endpoints with zero billing friction.', slot: 'llm-provider' },
+      { role: 'Multimodal Fallback LLM', slug: 'google-ai-studio-gemini-free', why: 'Long context window and vision/audio inputs for free prototyping.', slot: 'llm-fallback' },
+      { role: 'Agent Streaming SDK', slug: 'vercel-ai-sdk-open-source', why: 'Clean TypeScript abstractions for streaming, tool calls, and structured output.', slot: 'agent-sdk' },
+      { role: 'MCP Debugger', slug: 'official-mcp-inspector', why: 'Inspect tools, prompts, and resources while developing MCP servers locally.', slot: 'mcp-debugger' },
+      { role: 'Browser Automation MCP', slug: 'chrome-devtools-mcp-official', why: 'Official Chrome MCP server for testing UI, console logs, and traces.', slot: 'browser-automation' },
+      { role: 'Code Sandbox', slug: 'e2b-code-interpreter-sandboxes-free', why: 'Isolated cloud sandboxes for safely executing agent-generated code.', slot: 'code-sandbox' },
     ],
     faqs: [
       {
@@ -922,19 +924,19 @@ export const STACK_BLUEPRINTS: readonly StackBlueprintDefinition[] = [
     slug: 'full-stack-saas-mvp',
     title: '$0 Full-Stack SaaS MVP Stack (2026) | FreeStack',
     description:
-      'Launch a production-ready SaaS MVP for $0 using Cloudflare Pages, Supabase Postgres, Neon, Resend email, and PostHog analytics.',
+      'Launch a production-ready SaaS MVP for $0 using Cloudflare Pages, Supabase Postgres, Resend email, and PostHog analytics.',
     heading: '$0 Full-Stack SaaS MVP Stack',
     summary:
       'A battle-tested developer free stack covering global hosting, Postgres, auth, transactional email, and product analytics.',
     audience: 'Solo founders, indie makers & startup MVPs',
     accentColor: 'grass-green',
     layers: [
-      { role: 'Edge Hosting & CDN', slug: 'cloudflare-pages-workers', why: 'Unmetered static bandwidth with global edge deployment and serverless functions.' },
-      { role: 'Database, Auth & Storage', slug: 'supabase-free-plan', why: 'Managed PostgreSQL bundled with authentication, storage, and edge functions.' },
-      { role: 'DNS, WAF & DDoS', slug: 'cloudflare-1-1-1-1-dns-waf-ddos', why: 'Universal SSL, authoritative DNS, and unmetered DDoS protection.' },
-      { role: 'Transactional Email', slug: 'resend-free-tier', why: 'Clean REST email API for sign-in links, receipts, and onboarding alerts.' },
-      { role: 'Product Analytics & Flags', slug: 'posthog-free-analytics-feature-flags', why: 'Generous monthly free events, session replays, and feature flags in one tool.' },
-      { role: 'Error Tracking', slug: 'sentry-developer-error-tracking', why: 'Catch frontend and backend exceptions early on the free developer tier.' },
+      { role: 'Edge Hosting & CDN', slug: 'cloudflare-pages-workers', why: 'Unmetered static bandwidth with global edge deployment and serverless functions.', slot: 'edge-hosting' },
+      { role: 'Database, Auth & Storage', slug: 'supabase-free-plan', why: 'Managed PostgreSQL bundled with authentication, storage, and edge functions.', slot: 'database-auth-storage' },
+      { role: 'DNS, WAF & DDoS', slug: 'cloudflare-1-1-1-1-dns-waf-ddos', why: 'Universal SSL, authoritative DNS, and unmetered DDoS protection.', slot: 'dns-waf-ddos' },
+      { role: 'Transactional Email', slug: 'resend-free-tier', why: 'Clean REST email API for sign-in links, receipts, and onboarding alerts.', slot: 'transactional-email' },
+      { role: 'Product Analytics & Flags', slug: 'posthog-free-analytics-feature-flags', why: 'Generous monthly free events, session replays, and feature flags in one tool.', slot: 'product-analytics' },
+      { role: 'Error Tracking', slug: 'sentry-developer-error-tracking', why: 'Catch frontend and backend exceptions early on the free developer tier.', slot: 'error-tracking' },
     ],
     faqs: [
       {
@@ -955,12 +957,12 @@ export const STACK_BLUEPRINTS: readonly StackBlueprintDefinition[] = [
     audience: 'Homelabbers, DevSecOps & self-hosters',
     accentColor: 'sky-blue',
     layers: [
-      { role: 'Always-Free Compute', slug: 'oracle-cloud-always-free', why: 'Persistent free ARM/AMD cloud compute for Docker services.' },
-      { role: 'Zero-Trust Tunnels', slug: 'cloudflare-zero-trust-free', why: 'Expose internal services safely without opening public router ports.' },
-      { role: 'Private Mesh VPN', slug: 'tailscale-free-wireguard-mesh-vpn', why: 'Encrypted WireGuard mesh connecting laptops, phones, and servers.' },
-      { role: 'Secrets & Passwords', slug: 'bitwarden-open-source-password-manager', why: 'Open-source encrypted vault across desktop, mobile, and CLI.' },
-      { role: 'Security Scanner', slug: 'owasp-zap-zed-attack-proxy', why: 'Automated web vulnerability scanning before deploying public endpoints.' },
-      { role: 'Uptime Monitoring', slug: 'uptime-kuma-open-source-monitoring', why: 'Self-hosted status pages with instant Discord, Slack, or email alerts.' },
+      { role: 'Always-Free Compute', slug: 'oracle-cloud-always-free', why: 'Persistent free ARM/AMD cloud compute for Docker services.', slot: 'always-free-compute' },
+      { role: 'Zero-Trust Tunnels', slug: 'cloudflare-zero-trust-free', why: 'Expose internal services safely without opening public router ports.', slot: 'zero-trust-tunnels' },
+      { role: 'Private Mesh VPN', slug: 'tailscale-free-wireguard-mesh-vpn', why: 'Encrypted WireGuard mesh connecting laptops, phones, and servers.', slot: 'private-mesh-vpn' },
+      { role: 'Secrets & Passwords', slug: 'bitwarden-open-source-password-manager', why: 'Open-source encrypted vault across desktop, mobile, and CLI.', slot: 'secrets-passwords' },
+      { role: 'Security Scanner', slug: 'owasp-zap-zed-attack-proxy', why: 'Automated web vulnerability scanning before deploying public endpoints.', slot: 'security-scanner' },
+      { role: 'Uptime Monitoring', slug: 'uptime-kuma-open-source-monitoring', why: 'Self-hosted status pages with instant Discord, Slack, or email alerts.', slot: 'uptime-monitoring' },
     ],
     faqs: [
       {
@@ -981,18 +983,308 @@ export const STACK_BLUEPRINTS: readonly StackBlueprintDefinition[] = [
     audience: 'University students & first-time hackathon teams',
     accentColor: 'sunshine-yellow',
     layers: [
-      { role: 'Master Student Bundle', slug: 'github-student-developer-pack', why: 'Unlocks dozens of partner pro developer tools and cloud perks in one approval.' },
-      { role: 'Cloud Credits (No Card)', slug: 'azure-for-students', why: 'Starter cloud credits for hosting APIs, VMs, and databases without a billing card.' },
-      { role: 'Professional IDEs', slug: 'jetbrains-educational-pack', why: 'Full access to IntelliJ IDEA, WebStorm, PyCharm, and DataGrip while enrolled.' },
-      { role: 'Custom Domain', slug: 'dot-tech-free-student-domain', why: 'Free 1-year .tech domain for pitching your live hackathon demo cleanly.' },
-      { role: 'UI Prototyping', slug: 'figma-starter-plan', why: 'Rapid collaborative mockups and pitch assets with zero software cost.' },
-      { role: 'AI Coding Agent', slug: 'cline-open-source-ide-coding-agent', why: 'Open-source autonomous VS Code agent powered by your choice of free LLM API.' },
+      { role: 'Master Student Bundle', slug: 'github-student-developer-pack', why: 'Unlocks dozens of partner pro developer tools and cloud perks in one approval.', slot: 'student-bundle' },
+      { role: 'Cloud Credits (No Card)', slug: 'azure-for-students', why: 'Starter cloud credits for hosting APIs, VMs, and databases without a billing card.', slot: 'cloud-credits' },
+      { role: 'Professional IDEs', slug: 'jetbrains-educational-pack', why: 'Full access to IntelliJ IDEA, WebStorm, PyCharm, and DataGrip while enrolled.', slot: 'professional-ides' },
+      { role: 'Custom Domain', slug: 'dot-tech-free-student-domain', why: 'Free 1-year .tech domain for pitching your live hackathon demo cleanly.', slot: 'custom-domain' },
+      { role: 'UI Prototyping', slug: 'figma-starter-plan', why: 'Rapid collaborative mockups and pitch assets with zero software cost.', slot: 'ui-prototyping' },
+      { role: 'AI Coding Agent', slug: 'cline-open-source-ide-coding-agent', why: 'Open-source autonomous VS Code agent powered by your choice of free LLM API.', slot: 'ai-coding-agent' },
     ],
     faqs: [
       {
         question: 'What if I do not have a .edu email address?',
         answer:
           'Check our Student Benefits Without .edu Email collection (/collections/student-no-edu) for perks accepting student IDs, ISIC cards, or open enrollment.',
+      },
+    ],
+  },
+  {
+    slug: 'api-development-testing-stack',
+    title: '$0 API Development & Testing Stack (2026) | FreeStack',
+    description:
+      'Design, test, and monitor APIs for $0 using Hoppscotch, Postman free plan, Grafana k6, Playwright, and Checkly.',
+    heading: '$0 API Development & Testing Stack',
+    summary:
+      'A verified zero-budget stack for building, testing, and monitoring REST APIs without upfront billing.',
+    audience: 'Backend engineers, QA engineers & API product teams',
+    accentColor: 'sky-blue',
+    layers: [
+      { role: 'API Client', slug: 'hoppscotch-api-client', why: 'Open-source API client for designing and testing REST and GraphQL requests.', slot: 'api-client' },
+      { role: 'API Collaboration Platform', slug: 'postman-free-api-platform', why: 'Free plan for API design, collaboration, and test collections.', slot: 'api-collaboration' },
+      { role: 'Load Testing', slug: 'grafana-k6-load-testing', why: 'Developer load and performance testing with scriptable thresholds.', slot: 'load-testing' },
+      { role: 'End-to-End Testing', slug: 'playwright-end-to-end-testing', why: 'Cross-browser end-to-end testing for API-driven web flows.', slot: 'e2e-testing' },
+      { role: 'API Monitoring', slug: 'checkly-synthetic-api-monitoring', why: 'Synthetic API monitoring and uptime alerts on the free hobby plan.', slot: 'api-monitoring' },
+    ],
+    faqs: [
+      {
+        question: 'Can I really test APIs for $0?',
+        answer:
+          'Yes—open-source API clients, free-tier collaboration platforms, and scriptable load testing keep API development and verification at zero cost until you exceed published quotas.',
+      },
+    ],
+  },
+  {
+    slug: 'frontend-ui-stack',
+    title: '$0 Frontend UI Stack (2026) | FreeStack',
+    description:
+      'Build modern UIs for $0 using Tailwind CSS, Lucide icons, shadcn/ui components, and Figma.',
+    heading: '$0 Frontend UI Stack',
+    summary:
+      'A verified zero-budget stack for designing and shipping responsive, accessible frontend interfaces.',
+    audience: 'Frontend engineers, product designers & indie makers',
+    accentColor: 'bubblegum-pink',
+    layers: [
+      { role: 'CSS Framework', slug: 'tailwind-css-framework', why: 'Utility-first CSS framework for rapid UI development.', slot: 'css-framework' },
+      { role: 'Icon Library', slug: 'lucide-icons', why: 'Consistent open-source SVG icon set for interfaces.', slot: 'icon-library' },
+      { role: 'Component Library', slug: 'shadcn-ui-component-primitives', why: 'Accessible copy-paste React components built on Tailwind.', slot: 'component-library' },
+      { role: 'UI Design Tool', slug: 'figma-starter-plan', why: 'Collaborative UI design and prototyping with unlimited personal drafts.', slot: 'ui-design-tool' },
+    ],
+    faqs: [
+      {
+        question: 'Can I build production UIs entirely for $0?',
+        answer:
+          'Yes—Tailwind, Lucide, shadcn/ui, and Figma Starter are all permanently free for personal and commercial projects within their published limits.',
+      },
+    ],
+  },
+  {
+    slug: 'design-collab-stack',
+    title: '$0 Design & Collaboration Stack (2026) | FreeStack',
+    description:
+      'Design and diagram for $0 using Penpot, Excalidraw, daisyUI, and Heroicons.',
+    heading: '$0 Design & Collaboration Stack',
+    summary:
+      'A verified zero-budget stack for UI/UX design, whiteboarding, and component libraries.',
+    audience: 'Product designers, frontend engineers & design teams',
+    accentColor: 'tangerine',
+    layers: [
+      { role: 'UI/UX Design', slug: 'penpot-open-design', why: 'Open-source design and prototyping platform for teams.', slot: 'ui-ux-design' },
+      { role: 'Whiteboard & Diagramming', slug: 'excalidraw-whiteboard', why: 'Hand-drawn style collaborative whiteboard for sketches and diagrams.', slot: 'whiteboard-diagramming' },
+      { role: 'CSS Components', slug: 'daisyui-tailwind-components', why: 'Semantic Tailwind CSS component library for faster UI builds.', slot: 'css-components' },
+      { role: 'Icons & Illustrations', slug: 'heroicons-tailwind-svg-icons', why: 'Hand-crafted SVG icons by Tailwind Labs for clean interfaces.', slot: 'icons-illustrations' },
+    ],
+    faqs: [
+      {
+        question: 'Are these design tools really free forever?',
+        answer:
+          'Yes—Penpot and Excalidraw are open-source, and daisyUI and Heroicons are permanently free component and icon libraries.',
+      },
+    ],
+  },
+  {
+    slug: 'ai-local-stack',
+    title: '$0 Local AI Stack (2026) | FreeStack',
+    description:
+      'Run AI locally for $0 using Ollama, Open WebUI, Continue, and your choice of free LLM APIs.',
+    heading: '$0 Local AI Stack',
+    summary:
+      'A verified zero-budget stack for running open-weight models locally and self-hosting AI chat.',
+    audience: 'AI engineers, researchers & privacy-conscious builders',
+    accentColor: 'bubblegum-pink',
+    layers: [
+      { role: 'Local LLM Runtime', slug: 'ollama-local-models', why: 'Run open-weight LLMs locally on your machine with no cloud billing.', slot: 'local-llm' },
+      { role: 'Cloud Inference API', slug: 'nvidia-nim-free-api-catalog', why: 'Free OpenAI-compatible NIM inference API for cloud fallback when local capacity is exhausted.', slot: 'cloud-inference-api' },
+      { role: 'AI Chat UI', slug: 'open-webui-self-hosted-ai-interface', why: 'Self-hosted AI chat and RAG interface for local models.', slot: 'ai-chat-ui' },
+      { role: 'Multimodal LLM API', slug: 'google-ai-studio-gemini-free', why: 'Google Gemini free tier for vision and long-context inputs.', slot: 'multimodal-llm-api' },
+      { role: 'AI Coding Assistant', slug: 'continue-open-source-ai-code-assistant', why: 'Open-source IDE autocomplete and chat powered by your choice of free LLM API.', slot: 'ai-coding-assistant' },
+    ],
+    faqs: [
+      {
+        question: 'Can I run AI locally without a GPU bill?',
+        answer:
+          'Yes—Ollama runs models on your CPU or local GPU, and Open WebUI plus Continue give you a chat and coding interface at zero cloud cost.',
+      },
+    ],
+  },
+  {
+    slug: 'database-stack',
+    title: '$0 Database Stack (2026) | FreeStack',
+    description:
+      'Store and query data for $0 using Neon serverless Postgres with pgvector vector search.',
+    heading: '$0 Database Stack',
+    summary:
+      'A verified zero-budget stack for managed PostgreSQL with vector search for AI applications.',
+    audience: 'Backend engineers, AI engineers & full-stack developers',
+    accentColor: 'tangerine',
+    layers: [
+      { role: 'PostgreSQL Hosting', slug: 'neon-serverless-postgres', why: 'Serverless Postgres with a generous free tier and branching.', slot: 'postgres-hosting' },
+      { role: 'Vector Search', slug: 'pgvector-postgres-vector-search', why: 'Open-source vector similarity search extension for PostgreSQL.', slot: 'vector-search' },
+      { role: 'Key-Value Store', slug: 'redis-cloud-free-open-source', why: 'Free tier for Redis in-memory data store and caching.', slot: 'key-value-store' },
+      { role: 'Message Queue', slug: 'bullmq-redis-distributed-queues-jobs', why: 'Fast Redis-backed distributed message queue and job scheduler.', slot: 'message-queue' },
+    ],
+    faqs: [
+      {
+        question: 'Can I run a vector database for $0?',
+        answer:
+          'Yes—Neon\'s free tier plus pgvector gives you Postgres with vector search without a managed vector database bill.',
+      },
+    ],
+  },
+  {
+    slug: 'monitoring-observability-stack',
+    title: '$0 Monitoring & Observability Stack (2026) | FreeStack',
+    description:
+      'Monitor apps for $0 using Grafana Cloud, Prometheus, and Pyroscope continuous profiling.',
+    heading: '$0 Monitoring & Observability Stack',
+    summary:
+      'A verified zero-budget stack for metrics, logs, traces, and continuous profiling.',
+    audience: 'DevOps engineers, SREs & backend engineers',
+    accentColor: 'grass-green',
+    layers: [
+      { role: 'Metrics, Logs & Traces', slug: 'grafana-cloud-free-observability', why: 'Grafana Cloud free forever tier for metrics, logs, and traces.', slot: 'metrics-logs-traces' },
+      { role: 'Alerting', slug: 'prometheus-monitoring-alerting', why: 'CNCF metrics and alerting toolkit with a free open-source edition.', slot: 'alerting' },
+      { role: 'Continuous Profiling', slug: 'pyroscope-continuous-profiling', why: 'Open-source continuous profiling for finding CPU and memory regressions.', slot: 'continuous-profiling' },
+      { role: 'Product Analytics', slug: 'posthog-free-analytics-feature-flags', why: 'Generous monthly free events, session replays, and feature flags in one tool.', slot: 'product-analytics' },
+    ],
+    faqs: [
+      {
+        question: 'Can I get observability for $0?',
+        answer:
+          'Yes—Grafana Cloud\'s free forever tier plus open-source Prometheus and Pyroscope cover metrics, logs, traces, and profiling at zero cost.',
+      },
+    ],
+  },
+  {
+    slug: 'ci-cd-stack',
+    title: '$0 CI/CD Stack (2026) | FreeStack',
+    description:
+      'Automate builds and deploys for $0 using CircleCI, Codemagic, Act, and Dagger.',
+    heading: '$0 CI/CD Stack',
+    summary:
+      'A verified zero-budget stack for continuous integration and deployment of web and mobile apps.',
+    audience: 'DevOps engineers, mobile developers & platform teams',
+    accentColor: 'sunshine-yellow',
+    layers: [
+      { role: 'CI/CD', slug: 'circleci-free-cicd-plan', why: '6,000 free build credits per month for web and mobile pipelines.', slot: 'ci-cd' },
+      { role: 'Mobile CI/CD', slug: 'codemagic-mobile-cicd-free', why: 'Free tier for building and publishing Flutter, iOS, and Android apps.', slot: 'mobile-ci-cd' },
+      { role: 'Local GitHub Actions', slug: 'nektos-act-local-github-actions', why: 'Run GitHub Actions locally in Docker without pushing commits.', slot: 'local-github-actions' },
+      { role: 'Programmable CI/CD', slug: 'dagger-programmable-cicd', why: 'Programmable CI/CD engine in containers with a free open-source edition.', slot: 'programmable-ci-cd' },
+    ],
+    faqs: [
+      {
+        question: 'Can I run CI/CD pipelines for $0?',
+        answer:
+          'Yes—CircleCI, Codemagic, Act, and Dagger all offer free tiers or open-source editions for automating builds and deployments.',
+      },
+    ],
+  },
+  {
+    slug: 'vcs-git-stack',
+    title: '$0 Version Control Stack (2026) | FreeStack',
+    description:
+      'Manage code and CI for $0 using GitHub CLI and GitLab free tier.',
+    heading: '$0 Version Control Stack',
+    summary:
+      'A verified zero-budget stack for Git collaboration, code hosting, and CI/CD.',
+    audience: 'Software engineers, open-source maintainers & teams',
+    accentColor: 'daylight',
+    layers: [
+      { role: 'GitHub CLI', slug: 'github-cli-official', why: 'Official GitHub CLI for managing repositories, issues, and PRs from the terminal.', slot: 'github-cli' },
+      { role: 'GitHub API', slug: 'github-development-api', why: 'Free REST and GraphQL API for automating GitHub workflows.', slot: 'github-api' },
+      { role: 'GitLab CI/CD', slug: 'gitlab-free-tier-devops', why: 'Free tier for SaaS and self-managed GitLab with CI/CD.', slot: 'gitlab-ci-cd' },
+      { role: 'Static Hosting', slug: 'gitlab-pages-static-hosting', why: 'Free static site hosting with custom domains and CI/CD.', slot: 'static-hosting' },
+    ],
+    faqs: [
+      {
+        question: 'Can I host code and run CI for $0?',
+        answer:
+          'Yes—GitHub and GitLab both offer free tiers for public and private repositories with CI/CD minutes included.',
+      },
+    ],
+  },
+  {
+    slug: 'paas-hosting-stack',
+    title: '$0 PaaS & Hosting Stack (2026) | FreeStack',
+    description:
+      'Deploy apps for $0 using Render, Railway, Upstash, and PythonAnywhere.',
+    heading: '$0 PaaS & Hosting Stack',
+    summary:
+      'A verified zero-budget stack for hosting backend services, managed databases, serverless Redis, and Python apps.',
+    audience: 'Full-stack developers, backend engineers & indie makers',
+    accentColor: 'grass-green',
+    layers: [
+      { role: 'Backend Services', slug: 'render-free-postgres-redis-backend', why: 'Free backend services including managed Postgres and key-value stores.', slot: 'backend-services' },
+      { role: 'Managed Databases', slug: 'railway-backend-databases-trial', why: 'Free tier trial credits for managed Postgres, Redis, and MongoDB.', slot: 'managed-databases' },
+      { role: 'Serverless Redis & Vector', slug: 'upstash-serverless-redis-kafka', why: 'Serverless Redis, vector, and QStash with a free tier.', slot: 'serverless-redis-vector' },
+      { role: 'Python Hosting', slug: 'pythonanywhere-beginner-free-hosting', why: 'Free beginner plan for Django, Flask, and FastAPI cloud hosting.', slot: 'python-hosting' },
+    ],
+    faqs: [
+      {
+        question: 'Can I deploy full-stack apps for $0?',
+        answer:
+          'Yes—Render, Railway, Upstash, and PythonAnywhere all offer free tiers or trial credits for hosting backend services and databases.',
+      },
+    ],
+  },
+  {
+    slug: 'cdn-tunnel-stack',
+    title: '$0 CDN & Tunnel Stack (2026) | FreeStack',
+    description:
+      'Expose and secure services for $0 using Cloudflare Tunnel, Tailscale, and Cloudflare DNS/WAF.',
+    heading: '$0 CDN & Tunnel Stack',
+    summary:
+      'A verified zero-budget stack for tunneling local servers, mesh VPN, and edge DNS/WAF protection.',
+    audience: 'Homelabbers, DevOps engineers & self-hosters',
+    accentColor: 'sky-blue',
+    layers: [
+      { role: 'Serverless Tunnel', slug: 'cloudflare-tunnels-cloudflared', why: 'Expose self-hosted servers without opening public router ports.', slot: 'serverless-tunnel' },
+      { role: 'Lightweight Tunnel', slug: 'bore-localtunnel-expose-localhost', why: 'Minimal Rust TCP tunnel for exposing localhost to the cloud.', slot: 'lightweight-tunnel' },
+      { role: 'Mesh VPN', slug: 'tailscale-free-wireguard-mesh-vpn', why: 'Encrypted WireGuard mesh connecting laptops, phones, and servers.', slot: 'mesh-vpn' },
+      { role: 'DNS, WAF & DDoS', slug: 'cloudflare-1-1-1-1-dns-waf-ddos', why: 'Universal SSL, authoritative DNS, and unmetered DDoS protection.', slot: 'dns-waf-ddos' },
+    ],
+    faqs: [
+      {
+        question: 'Can I expose localhost securely for $0?',
+        answer:
+          'Yes—Cloudflare Tunnel and Tailscale let you expose internal services without opening router ports, both with free tiers.',
+      },
+    ],
+  },
+  {
+    slug: 'secrets-security-stack',
+    title: '$0 Secrets & Security Stack (2026) | FreeStack',
+    description:
+      'Manage secrets and scan for $0 using Infisical, Trivy, and Snyk free developer plan.',
+    heading: '$0 Secrets & Security Stack',
+    summary:
+      'A verified zero-budget stack for secrets management, container scanning, and application security.',
+    audience: 'DevSecOps engineers, security teams & backend engineers',
+    accentColor: 'grass-green',
+    layers: [
+      { role: 'Secrets Management', slug: 'infisical-open-source-secrets-management', why: 'Open-source secrets management, internal PKI, and SSH with a free tier.', slot: 'secrets-management' },
+      { role: 'Container Scanning', slug: 'trivy-vulnerability-scanner', why: 'Open-source container, filesystem, and IaC security scanner.', slot: 'container-scanning' },
+      { role: 'IaC Scanning', slug: 'checkov-iac-static-security-scanner', why: 'Open-source infrastructure-as-code security and compliance scanner.', slot: 'iac-scanning' },
+      { role: 'Application Security', slug: 'snyk-free-developer-security-platform', why: 'Free developer plan for code SAST, open-source SCA, container, and IaC scanning.', slot: 'application-security' },
+    ],
+    faqs: [
+      {
+        question: 'Can I secure my supply chain for $0?',
+        answer:
+          'Yes—Infisical, Trivy, and Snyk\'s free developer tier cover secrets, container scanning, and application security at zero cost.',
+      },
+    ],
+  },
+  {
+    slug: 'cms-content-stack',
+    title: '$0 CMS & Content Stack (2026) | FreeStack',
+    description:
+      'Manage content for $0 using Strapi and Payload CMS open-source headless CMS.',
+    heading: '$0 CMS & Content Stack',
+    summary:
+      'A verified zero-budget stack for headless content management on Next.js and Node.js.',
+    audience: 'Frontend engineers, content teams & indie makers',
+    accentColor: 'bubblegum-pink',
+    layers: [
+      { role: 'Headless CMS', slug: 'strapi-open-source-headless-cms', why: 'Open-source Node.js and TypeScript headless CMS with a community edition.', slot: 'headless-cms' },
+      { role: 'Next.js CMS', slug: 'payload-cms-nextjs-native-backend', why: 'MIT open-source Next.js-native headless CMS and app framework.', slot: 'nextjs-cms' },
+      { role: 'Slide Decks', slug: 'slidev-markdown-presentations-developers', why: 'Open-source web-based Markdown presentation slides for developers.', slot: 'slide-decks' },
+      { role: 'Reference Documentation', slug: 'mdn-web-docs', why: 'Mozilla MDN Web Docs—authoritative HTML, CSS, and JavaScript reference.', slot: 'reference-documentation' },
+    ],
+    faqs: [
+      {
+        question: 'Can I run a headless CMS for $0?',
+        answer:
+          'Yes—Strapi Community Edition and Payload are both open-source headless CMS platforms you can self-host for free.',
       },
     ],
   },

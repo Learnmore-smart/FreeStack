@@ -2399,6 +2399,38 @@ describe('On-Page SEO, SSR Crawlability & AI Visibility', () => {
       }
     });
 
+    it('keeps stack slots unique per layer and swaps no-card-database-stack for api-development-testing-stack', () => {
+      const slugs = STACK_BLUEPRINTS.map((s) => s.slug);
+      assert.ok(
+        slugs.includes('api-development-testing-stack'),
+        'api-development-testing-stack must be present'
+      );
+      assert.ok(
+        !slugs.includes('no-card-database-stack'),
+        'no-card-database-stack must be dropped'
+      );
+      assert.equal(
+        slugs.length,
+        new Set(slugs).size,
+        'stack slugs must be unique'
+      );
+      assert.equal(slugs.length, 16, 'Phase 5 requires exactly 16 stacks');
+      for (const stack of STACK_BLUEPRINTS) {
+        const slots = stack.layers.map((l) => l.slot);
+        assert.equal(
+          slots.length,
+          new Set(slots).size,
+          `Stack ${stack.slug} has duplicate slots`
+        );
+        for (const layer of stack.layers) {
+          assert.ok(
+            typeof layer.slot === 'string' && layer.slot.length > 0,
+            `Layer ${layer.slug} in stack ${stack.slug} is missing a slot`
+          );
+        }
+      }
+    });
+
     it('ships unique titles, valid descriptions, upgraded robots, 1 H1, 300+ words, and 15+ links across all new routes', () => {
       const routes = [
         '/badge',
@@ -2803,7 +2835,7 @@ describe('On-Page SEO, SSR Crawlability & AI Visibility', () => {
       assert.ok(!xssSvg.includes('<img '));
       assert.ok(xssSvg.includes('fill="#7cd88b"'));
 
-      const index = buildBadgeIndex(ALL_OFFERS, '2026-12-20');
+      const index = buildBadgeIndex(ALL_OFFERS, undefined, '2026-12-20');
       assert.ok(index.total >= 8000);
       const mockCtx = (slugParam: string) => ({
         request: new Request(`https://thefreestack.com/badge/${slugParam}`),

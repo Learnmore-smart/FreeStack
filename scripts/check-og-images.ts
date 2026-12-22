@@ -2,10 +2,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { loadCategoriesFromDisk, loadOffersFromDisk } from '../src/lib/data/nodeLoader.ts';
 import { SEO_COLLECTIONS } from '../src/lib/seo/collections.ts';
+import { STACK_BLUEPRINTS } from '../src/lib/seo/seoHubs.ts';
 import {
   CUSTOM_COLLECTION_OG_SLUGS,
   CUSTOM_OFFER_OG_SLUGS,
   CUSTOM_REPORT_OG_SLUGS,
+  CUSTOM_STACK_OG_SLUGS,
 } from '../src/lib/seo/customOgPaths.ts';
 import {
   CATALOG_NO_CARD_OFFERS,
@@ -38,6 +40,7 @@ interface OgFingerprint {
   };
   report: string[];
   collections: string[];
+  stacks: string[];
   offers: string[];
 }
 
@@ -81,12 +84,14 @@ function main(): void {
     report: listPngs('report'),
     collection: listPngs('collection'),
     offer: listPngs('offer'),
+    stack: listPngs('stack'),
     category: listPngs('category'),
   };
 
   const groups: Array<[string, ReadonlySet<string>, string[]]> = [
     ['report', CUSTOM_REPORT_OG_SLUGS, onDisk.report],
     ['collection', CUSTOM_COLLECTION_OG_SLUGS, onDisk.collection],
+    ['stack', CUSTOM_STACK_OG_SLUGS, onDisk.stack],
     ['offer', CUSTOM_OFFER_OG_SLUGS, onDisk.offer],
     ['category', categoryOgSlugs, onDisk.category],
   ];
@@ -108,6 +113,12 @@ function main(): void {
   for (const slug of CUSTOM_COLLECTION_OG_SLUGS) {
     if (!collectionSlugs.has(slug)) {
       failures.push(`Collection OG image slug "${slug}" no longer exists in SEO_COLLECTIONS.`);
+    }
+  }
+  const stackSlugs = new Set(STACK_BLUEPRINTS.map((s) => s.slug));
+  for (const slug of CUSTOM_STACK_OG_SLUGS) {
+    if (!stackSlugs.has(slug)) {
+      failures.push(`Stack OG image slug "${slug}" no longer exists in STACK_BLUEPRINTS.`);
     }
   }
 
@@ -132,6 +143,7 @@ function main(): void {
     const fingerprintSets: Array<[string, string[], string[]]> = [
       ['report', fingerprint.report ?? [], [...CUSTOM_REPORT_OG_SLUGS]],
       ['collection', fingerprint.collections ?? [], [...CUSTOM_COLLECTION_OG_SLUGS]],
+      ['stack', fingerprint.stacks ?? [], [...CUSTOM_STACK_OG_SLUGS]],
       ['offer', fingerprint.offers ?? [], [...CUSTOM_OFFER_OG_SLUGS]],
     ];
     for (const [label, recorded, current] of fingerprintSets) {
@@ -151,9 +163,14 @@ function main(): void {
     process.exit(1);
   }
 
-  const total = onDisk.report.length + onDisk.collection.length + onDisk.offer.length + onDisk.category.length;
+  const total =
+    onDisk.report.length +
+    onDisk.collection.length +
+    onDisk.stack.length +
+    onDisk.offer.length +
+    onDisk.category.length;
   console.log(
-    `[check:og] PASS — ${total} OG images (1 report, ${onDisk.collection.length} collections, ${onDisk.offer.length} offers, ${onDisk.category.length} categories) match the manifests and the current catalog counts.`
+    `[check:og] PASS — ${total} OG images (1 report, ${onDisk.collection.length} collections, ${onDisk.stack.length} stacks, ${onDisk.offer.length} offers, ${onDisk.category.length} categories) match the manifests and the current catalog counts.`
   );
 }
 
