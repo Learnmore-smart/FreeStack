@@ -88,3 +88,5 @@ screaming-frog-reports/
 
 # Maintainer evidence archive (GSC exports, analytics PDFs, screenshots)
 /docs/archive/
+
+docs/seo/gsc-inspection-log.jsonl

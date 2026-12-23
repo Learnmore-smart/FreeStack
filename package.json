@@ -57,6 +57,8 @@
     "export:reports": "tsx scripts/export-reports.ts",
     "submit:indexnow": "tsx scripts/submit-indexnow.ts",
     "submit:bing": "tsx scripts/submit-bing-urls.ts",
+    "gsc:daily": "tsx scripts/gsc-daily-check.ts",
+    "gsc:status": "tsx scripts/gsc-daily-check.ts --status",
     "mcp:bing": "tsx src/mcp/bing-webmaster.ts",
     "perf:check": "tsx scripts/perf-check.ts",
     "perf:pages": "tsx scripts/perf-check.ts --pages",
