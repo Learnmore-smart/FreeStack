@@ -73,6 +73,7 @@ const SLUG_TO_LOGO_PATH: Record<string, string> = {
   'github-mcp-server': '/logos/github.svg',
   'cloudflare-mcp-servers': '/logos/cloudflare.svg',
   'supabase-mcp-server': '/logos/supabase.svg',
+  'supaseo-mcp': '/logos/supaseo-mcp.svg',
 
   // APIs & Integrations
   'github-rest-graphql-api': '/logos/github.svg',

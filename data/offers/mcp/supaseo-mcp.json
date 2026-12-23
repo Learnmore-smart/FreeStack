@@ -4,12 +4,12 @@
     "id": "offer-supaseo-mcp",
     "name": "SupaSEO MCP",
     "slug": "supaseo-mcp",
-    "provider": "SupaSEO (Learnmore-smart)",
+    "provider": "SupaSEO",
     "logo_url": null
   },
   "classification": {
     "category": "mcp",
-    "subcategory": "Developer & SEO MCP Servers",
+    "subcategory": "Search & Data Extraction",
     "resource_type": "mcp_server",
     "pricing_model": "open_source",
     "tags": [
@@ -20,35 +20,39 @@
       "robots-txt",
       "sitemap",
       "schema",
-      "open-source"
+      "open-source",
+      "lang:typescript",
+      "scope:local"
     ]
   },
-  "description": "Free open-source (MIT) GEO/SEO technical audit Model Context Protocol server (npx -y supaseo-mcp) for Claude Code, OpenAI Codex, Cursor, VS Code, and Windsurf. Runs 4 unlimited zero-API-key local checks (16 AI crawlers in robots.txt, llms.txt, XML sitemaps, and SSR meta/JSON-LD/HTML structure) with optional SupaSEO cloud GEO tools.",
+  "description": "Open-source MIT GEO/SEO technical audit MCP server (npx -y supaseo-mcp) for AI coding assistants. Four unlimited local checks audit AI-crawler robots.txt access, llms.txt, XML sitemaps, and SSR meta/JSON-LD/HTML structure without an API key or account; optional SupaSEO cloud tools add citation tracking, competitor gaps, and fix packs.",
   "access": {
     "free_limits": [
       {
-        "name": "Local technical GEO/SEO audit tools",
-        "value": "Unlimited (MIT License)",
+        "name": "Local audit tool runs",
+        "value": "Unlimited",
         "period": "ongoing"
       },
       {
-        "name": "Account or API key for local tools",
-        "value": "None required",
+        "name": "Local audit tools included",
+        "value": 4,
         "period": "ongoing"
       }
     ],
     "requirements": {
       "account_required": "not_required",
-      "card_required": "not_required",
-      "payment_method_notes": "No account, API key, or payment card required for all 4 local audit tools. Optional paid SupaSEO cloud tools require SUPASEO_API_KEY."
+      "card_required": "unknown",
+      "payment_method_notes": "The 4 local audit tools explicitly require no API key, account, or cost. Neither the README nor the public pricing page explicitly states whether a payment card is required, so the card rule is unknown rather than guessed. Optional cloud tools require a SUPASEO_API_KEY with an active trial, plan, or credits."
     },
     "validity": {
       "type": "ongoing",
       "duration": null,
-      "auto_renewal": "Free ongoing open-source MIT server."
+      "auto_renewal": "None for the MIT-licensed local server; optional cloud subscriptions or credit purchases are separate."
     },
     "restrictions": [
-      "Optional cloud tools (12-engine AI citation tracking, competitor GEO gaps, full-site AI Fix Packs) require a SUPASEO_API_KEY with an active trial, plan, or credits."
+      "The free local layer covers only the 4 audit tools that run on the user's machine.",
+      "Optional cloud-only tools (AI citation tracking, competitor gaps, fix packs, project scans, and account/project inspection) are not part of the free local layer; they require a SUPASEO_API_KEY with an active trial, subscription plan, or credit balance.",
+      "Cloud scans consume workspace credits."
     ]
   },
   "eligibility": {
@@ -56,31 +60,110 @@
     "regions": [
       "Global"
     ],
-    "conditions": "Open to any developer via npm (npx -y supaseo-mcp) or source."
+    "conditions": "MIT-licensed open-source server open to anyone who can run the npm package or source; optional cloud features require a SupaSEO API key."
   },
   "links": {
     "official": "https://github.com/Learnmore-smart/supaseo-mcp",
-    "signup": "https://supaseo.dev/agent",
+    "signup": null,
     "documentation": "https://github.com/Learnmore-smart/supaseo-mcp#readme",
-    "pricing": "https://supaseo.dev/billing"
+    "pricing": "https://supaseo.dev/pricing"
   },
   "evidence": {
     "sources": [
       {
-        "id": "src-supaseo-mcp-repo",
-        "url": "https://github.com/Learnmore-smart/supaseo-mcp",
+        "id": "src-supaseo-mcp-readme",
+        "url": "https://github.com/Learnmore-smart/supaseo-mcp/blob/main/README.md",
         "source_type": "official_repo",
-        "checked_at": "2026-12-21"
+        "checked_at": "2026-12-23"
+      },
+      {
+        "id": "src-supaseo-mcp-license",
+        "url": "https://github.com/Learnmore-smart/supaseo-mcp/blob/main/LICENSE",
+        "source_type": "official_repo",
+        "checked_at": "2026-12-23"
+      },
+      {
+        "id": "src-supaseo-pricing",
+        "url": "https://supaseo.dev/pricing",
+        "source_type": "official_pricing",
+        "checked_at": "2026-12-23"
       }
     ],
     "claims": [
       {
-        "source_id": "src-supaseo-mcp-repo",
-        "field_path": "access.free_limits",
-        "quote": "Free open-source (MIT) GEO/SEO technical audit MCP server with 4 zero-API-key local checks.",
+        "source_id": "src-supaseo-mcp-readme",
+        "field_path": "description",
+        "quote": "**Free, open-source (MIT) GEO/SEO technical audit MCP server** — check whether AI answer engines (ChatGPT, Perplexity, Claude, Google, Bing) can actually crawl, read, and cite your site, right from your AI coding assistant or agent.",
         "confidence": "high",
-        "notes": "Verified from Learnmore-smart/supaseo-mcp repository and npm package supaseo-mcp@0.1.0."
+        "notes": "Verbatim raw README introduction."
+      },
+      {
+        "source_id": "src-supaseo-mcp-readme",
+        "field_path": "access.free_limits",
+        "quote": "**100% free local layer**: 4 audit tools that run entirely on your machine. No API key, no account, no cost, no data leaves your machine except the audited site's own public pages.",
+        "confidence": "high",
+        "notes": "Verbatim raw README bullet; substantiates the 4-tool local layer and no-account/no-key local access."
+      },
+      {
+        "source_id": "src-supaseo-mcp-readme",
+        "field_path": "access.free_limits",
+        "quote": "**The MCP client itself is 100% free and open-source (MIT), forever.** All 4 local audit tools run unlimited at zero cost with no account.",
+        "confidence": "high",
+        "notes": "Verbatim raw README pricing section; substantiates unlimited ongoing local use."
+      },
+      {
+        "source_id": "src-supaseo-mcp-readme",
+        "field_path": "access.requirements.account_required",
+        "quote": "**100% free local layer**: 4 audit tools that run entirely on your machine. No API key, no account, no cost, no data leaves your machine except the audited site's own public pages.",
+        "confidence": "high",
+        "notes": "Applies to the free local audit tools; optional cloud tools are separately restricted."
+      },
+      {
+        "source_id": "src-supaseo-mcp-readme",
+        "field_path": "access.requirements.card_required",
+        "quote": "**100% free local layer**: 4 audit tools that run entirely on your machine. No API key, no account, no cost, no data leaves your machine except the audited site's own public pages.",
+        "confidence": "high",
+        "notes": "The README and public pricing page were checked on 2026-12-23; neither explicitly mentions credit or payment cards, so card_required is conservatively recorded as unknown."
+      },
+      {
+        "source_id": "src-supaseo-mcp-license",
+        "field_path": "classification.pricing_model",
+        "quote": "Permission is hereby granted, free of charge, to any person obtaining a copy",
+        "confidence": "high",
+        "notes": "Verbatim MIT license grant."
+      },
+      {
+        "source_id": "src-supaseo-mcp-license",
+        "field_path": "eligibility.conditions",
+        "quote": "Permission is hereby granted, free of charge, to any person obtaining a copy",
+        "confidence": "high",
+        "notes": "The MIT license contains no student-or-region restriction; optional cloud access is a separate service boundary."
+      },
+      {
+        "source_id": "src-supaseo-mcp-readme",
+        "field_path": "access.restrictions",
+        "quote": "**Optional SupaSEO cloud layer**: 6 more tools (AI citation tracking, competitor gaps, fix packs) that unlock with a `SUPASEO_API_KEY`.",
+        "confidence": "high",
+        "notes": "Verbatim raw README bullet separating optional cloud tools from the free local layer."
+      },
+      {
+        "source_id": "src-supaseo-mcp-readme",
+        "field_path": "access.restrictions",
+        "quote": "The optional cloud tools are metered because they run expensive AI-answer scans server-side. Two ways to unlock them — pick either:",
+        "confidence": "high",
+        "notes": "Verbatim README pricing section; substantiates that cloud scans are metered and separate from the local layer."
       }
     ]
+  },
+  "verification": {
+    "status": "needs_review",
+    "last_verified_at": null,
+    "notes": "Maintainer submission; awaiting independent review."
+  },
+  "metadata": {
+    "created_at": "2026-12-21",
+    "updated_at": "2026-12-23",
+    "featured": false,
+    "contributor": "Learnmore-smart"
   }
 }

@@ -179,6 +179,7 @@ export const CATEGORY_POPULARITY_SEQUENCES: Record<CategorySlug, readonly string
     'mcp-victoriametrics-community-mcp-victoriametrics',
     'mcp-victoriametrics-community-mcp-victorialogs',
     'seedtopic-mcp',
+    'supaseo-mcp',
   ],
 
   'apis-integrations': [
