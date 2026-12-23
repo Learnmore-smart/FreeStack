@@ -119,6 +119,7 @@ export const CATEGORY_POPULARITY_SEQUENCES: Record<CategorySlug, readonly string
     'particle-ai-particle-1-multimodal',
     'recursive-flint-v1-0-262k',
     'thinkingmachines-inkling-2-small',
+    'aniwaffle-free-tts-api',
   ],
 
   mcp: [
@@ -736,6 +737,10 @@ export const CATEGORY_POPULARITY_SEQUENCES: Record<CategorySlug, readonly string
     'zen-workload-cli',
     'binorytools-json-formatter',
     'amafloat-local-inference',
+    'priceguard-woo',
+    'copyhop-artifact-debugger',
+    'difftape-git-diff-animation',
+    '1ndependence-supplier-csv-checker',
   ],
 
   'security-networking': [

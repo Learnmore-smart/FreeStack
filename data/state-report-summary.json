@@ -1,30 +1,30 @@
 {
-  "totalOffers": 8475,
-  "verifiedCount": 8279,
+  "totalOffers": 8480,
+  "verifiedCount": 8284,
   "needsReviewCount": 196,
   "cardRequiredCounts": {
-    "not_required": 8439,
+    "not_required": 8441,
     "required": 27,
-    "unknown": 9
+    "unknown": 12
   },
   "phoneCounts": {
     "not_required": 0,
     "required": 2,
-    "unknown": 8473
+    "unknown": 8478
   },
   "kycCounts": {
     "not_required": 0,
     "required": 7,
-    "unknown": 8468
+    "unknown": 8473
   },
   "evidenceTypeCounts": {
-    "pricing_doc": 165,
-    "docs": 1021,
-    "github_repo": 7235,
+    "pricing_doc": 166,
+    "docs": 1023,
+    "github_repo": 7237,
     "other": 54
   },
   "llmStats": {
-    "total": 108,
+    "total": 109,
     "rpm": {
       "count": 45,
       "min": 12,
@@ -61,10 +61,10 @@
     {
       "slug": "ai-ml",
       "name": "AI Models",
-      "total": 108,
-      "verified": 107,
+      "total": 109,
+      "verified": 108,
       "needsReview": 1,
-      "noCard": 108
+      "noCard": 109
     },
     {
       "slug": "mcp",
@@ -109,10 +109,10 @@
     {
       "slug": "developer-tools",
       "name": "Developer Tools",
-      "total": 119,
-      "verified": 119,
+      "total": 123,
+      "verified": 123,
       "needsReview": 0,
-      "noCard": 112
+      "noCard": 113
     },
     {
       "slug": "learning",
@@ -147,5 +147,5 @@
       "noCard": 126
     }
   ],
-  "latestVerifiedAt": "2026-12-22"
+  "latestVerifiedAt": "2026-12-23"
 }
